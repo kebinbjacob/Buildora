@@ -40,6 +40,9 @@ export interface PurchaseOrder {
   order_date: string;
   expected_delivery?: string | null;
   total_amount: number;
+  tax_amount?: number;
+  freight_amount?: number;
+  discount_amount?: number;
   status: string;
   line_items?: POLineItem[] | null;
   created_at?: string;
@@ -101,6 +104,13 @@ export async function updateEquipment(id: string, updates: Partial<Equipment>): 
 }
 
 export async function updatePurchaseOrder(id: string, updates: Partial<PurchaseOrder>): Promise<void> {
+  const { data: existing, error: fetchErr } = await supabase.from('purchase_orders').select('status').eq('id', id).single();
+  if (fetchErr) throw fetchErr;
+  
+  if (existing.status === 'Paid' && updates.status !== 'Cancelled') {
+    throw new Error('Paid purchase orders cannot be modified.');
+  }
+
   const { error } = await supabase.from('purchase_orders').update(updates).eq('id', id);
   if (error) throw error;
 }
@@ -116,6 +126,12 @@ export async function deleteEquipment(id: string): Promise<void> {
 }
 
 export async function deletePurchaseOrder(id: string): Promise<void> {
+  const { data: existing, error: fetchErr } = await supabase.from('purchase_orders').select('status').eq('id', id).single();
+  if (fetchErr) throw fetchErr;
+  if (existing.status === 'Paid') {
+    throw new Error('Paid purchase orders cannot be deleted. Please cancel/void them instead.');
+  }
+  
   const { error } = await supabase.from('purchase_orders').delete().eq('id', id);
   if (error) throw error;
 }

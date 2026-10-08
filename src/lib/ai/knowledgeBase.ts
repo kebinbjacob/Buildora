@@ -1,22 +1,22 @@
-export interface RouteInfo {
+﻿export interface RouteInfo {
   name: string;
   category: string;
   href: string;
-  icon: string;
+  icon?: string;
   description: string;
   keywords: string[];
-  requiredRoles?: string[]; // If undefined, accessible by all
-  actions: string[];
-  tips: string;
+  requiredRoles?: string[];
+  actions?: string[];
+  tips?: string;
 }
 
 export interface WorkflowGuide {
   title: string;
   category: string;
-  steps: string[];
-  targetRoute: string;
-  requiredRole?: string;
   keywords: string[];
+  steps: string[];
+  targetRoute?: string;
+  requiredRole?: string;
 }
 
 export const SYSTEM_ROUTES: RouteInfo[] = [
@@ -26,195 +26,115 @@ export const SYSTEM_ROUTES: RouteInfo[] = [
     category: "Overview",
     href: "/",
     icon: "📊",
-    description: "Main overview showing key metrics, active projects count, workforce statistics, and daily attendance summaries.",
-    keywords: ["home", "dashboard", "overview", "main", "metrics", "stats", "kpi", "summary"],
-    actions: ["View project status", "Inspect today's attendance", "Check pending approvals count"],
-    tips: "This is the executive hub. Use it for a high-level snapshot of company operations."
+    description: "The main control center. Shows live high-level metrics: total employees, active projects, safety incidents, and recent approvals.",
+    keywords: ["home", "dashboard", "main page", "overview", "metrics", "stats", "kpi"],
+    actions: ["View company wide stats", "See pending approvals shortcut", "Quick glance at recent activity"],
+    tips: "Your dashboard widgets are dynamically filtered based on your role."
   },
 
-  // Core HR - Employees
+  // Core HR
   {
-    name: "Employee Directory",
+    name: "Employees Directory",
     category: "Core HR",
     href: "/employees",
     icon: "👥",
-    description: "Full searchable list of all employees with department, job title, contact details, and status.",
-    keywords: ["employee", "employees", "staff", "workers", "directory", "people", "team", "colleagues", "list employees", "find employee"],
-    actions: ["Search employees by name/dept", "View employee profiles", "Check employment status"],
-    tips: "Click any employee card to view full details including contact info and salary."
+    description: "Master list of all staff members, their departments, roles, and joining details.",
+    keywords: ["employee list", "staff", "workers", "team", "personnel", "directory", "hr"],
+    actions: ["Search for an employee", "View employee profile details", "Filter staff by department"],
+    tips: "Click on any employee row to see their detailed personnel file."
   },
   {
     name: "Add Employee",
     category: "Core HR",
     href: "/employees/new",
     icon: "➕",
-    description: "Onboarding form to register a new employee with auto-generated Employee ID.",
-    keywords: ["add employee", "new employee", "create employee", "hire", "onboard", "register employee", "add staff"],
+    description: "Form to onboard and register a new employee into the system.",
+    keywords: ["add employee", "new hire", "onboard", "create employee", "register staff"],
     requiredRoles: ["SUPER_ADMIN", "ADMIN", "HR_MANAGER"],
-    actions: ["Enter personal details", "Set department & job title", "Assign starting salary & joining date"],
-    tips: "The Employee ID (e.g. EMP-000001) will be generated automatically upon saving."
+    actions: ["Input new employee details", "Assign initial salary and department"],
+    tips: "Employee IDs (e.g. EMP-000042) are generated automatically upon saving."
   },
-
-  // Core HR - Attendance
   {
-    name: "Daily Attendance",
+    name: "Attendance",
     category: "Core HR",
     href: "/attendance",
-    icon: "⏰",
-    description: "Real-time attendance tracker displaying today's clock-in/out timestamps and presence status.",
-    keywords: ["attendance", "daily attendance", "clock in", "clock out", "present", "absent", "late", "punches", "check in", "attendance log"],
-    actions: ["Check today's attendance", "Filter by department", "Inspect late arrivals"],
-    tips: "Displays real-time logs for all employees on site or in office today."
-  },
-  {
-    name: "Timesheets",
-    category: "Core HR",
-    href: "/attendance/timesheets",
     icon: "⏱️",
-    description: "Weekly and monthly employee timesheets with total work hours and overtime calculations.",
-    keywords: ["timesheet", "timesheets", "work hours", "overtime", "total hours", "shift hours", "hours worked"],
-    actions: ["Review weekly hours", "Calculate overtime", "Export timesheet logs"],
-    tips: "Use timesheets before running payroll to ensure accurate hours."
+    description: "Daily timesheet logging. Mark employees as present, absent, or late.",
+    keywords: ["attendance", "timesheet", "clock in", "present", "absent", "daily log"],
+    actions: ["Mark daily attendance", "Log clock-in/out times", "Bulk mark unmarked as absent"],
+    tips: "Use the 'Auto-close Day' button to instantly mark all remaining empty slots as absent at the end of the shift."
   },
-  {
-    name: "Attendance Corrections",
-    category: "Core HR",
-    href: "/attendance/corrections",
-    icon: "✏️",
-    description: "Review and approve/reject missed punch correction requests submitted by employees.",
-    keywords: ["corrections", "attendance correction", "missed punch", "punch correction", "adjust attendance", "fix attendance"],
-    requiredRoles: ["SUPER_ADMIN", "ADMIN", "HR_MANAGER", "PROJECT_MANAGER"],
-    actions: ["Approve correction requests", "Reject invalid punches", "View correction reasons"],
-    tips: "Check employee remarks before approving punch adjustment requests."
-  },
-  {
-    name: "Attendance Reports",
-    category: "Core HR",
-    href: "/attendance/reports",
-    icon: "📊",
-    description: "Analytical reports, attendance trends, absenteeism heatmaps, and exportable logs.",
-    keywords: ["attendance reports", "attendance summary", "absenteeism report", "attendance trends"],
-    actions: ["Export attendance CSV", "Analyze department turnout", "Identify absenteeism trends"],
-    tips: "Select custom date ranges to generate monthly compliance summaries."
-  },
-
-  // Core HR - Leave
   {
     name: "Leave Requests",
     category: "Core HR",
     href: "/leave",
-    icon: "🏖️",
-    description: "Central queue of submitted employee leave applications awaiting management approval.",
-    keywords: ["leave", "leave requests", "leaves", "time off", "vacation requests", "pending leave", "holiday requests"],
-    actions: ["Approve leave", "Reject leave", "Filter by status (Pending/Approved/Rejected)"],
-    tips: "Pending leave requests show the number of requested days and reason."
-  },
-  {
-    name: "Apply Leave",
-    category: "Core HR",
-    href: "/leave/apply",
-    icon: "📝",
-    description: "Form for employees to apply for Paid Leave, Sick Leave, Casual Leave, or Maternity/Paternity Leave.",
-    keywords: ["apply leave", "request leave", "take leave", "sick leave", "casual leave", "paid leave", "vacation application", "time off request"],
-    actions: ["Select leave type", "Pick start and end dates", "Submit reason"],
-    tips: "Make sure you have sufficient remaining balance before submitting."
+    icon: "✈️",
+    description: "Review, approve, or reject employee leave and vacation requests.",
+    keywords: ["leave", "vacation", "time off", "holiday", "approvals", "pending leave", "sick leave"],
+    actions: ["Approve/Reject leave applications", "View leave history"],
+    tips: "Approving a request will automatically deduct the days from the employee's leave balance."
   },
   {
     name: "Leave Balances",
     category: "Core HR",
     href: "/leave/balances",
     icon: "⚖️",
-    description: "Employee annual leave balance tracker showing available, used, and rollover quotas.",
-    keywords: ["leave balance", "leave balances", "remaining leave", "leave quota", "available leaves", "vacation balance"],
-    actions: ["Check your leave balance", "Inspect team leave quotas", "Review annual allocations"],
-    tips: "Displays balances separated by Casual, Sick, and Earned/Privilege leave."
+    description: "View and manually adjust the remaining allowed leave days per employee.",
+    keywords: ["leave balance", "remaining leave", "vacation days", "sick days left", "allowance"],
+    actions: ["Check remaining leave quota", "Adjust employee leave limits"],
+    tips: "Balances are automatically decremented when a leave request is approved."
+  },
+  {
+    name: "HR Documents",
+    category: "Core HR",
+    href: "/documents",
+    icon: "📁",
+    description: "Employee-specific document storage (contracts, IDs, certifications).",
+    keywords: ["employee documents", "hr documents", "contracts", "id copies", "certifications", "personnel files"],
+    actions: ["Upload employee contracts", "Create personnel sub-folders", "Download HR files"],
+    tips: "Files uploaded here are strictly organized under individual employee folders."
   },
 
-  // Core HR - Shifts
+  // Operations
   {
-    name: "Shift Plans",
-    category: "Core HR",
-    href: "/shifts",
-    icon: "🔄",
-    description: "Configuration of shift timings, morning/evening/night shifts, and grace periods.",
-    keywords: ["shifts", "shift plans", "shift timing", "morning shift", "night shift", "working hours schedule"],
-    actions: ["Create shift plan", "Configure break duration", "Set shift start/end times"],
-    tips: "Define shift templates here before assigning them to schedules."
-  },
-  {
-    name: "Schedules",
-    category: "Core HR",
-    href: "/shifts/schedules",
-    icon: "🗓️",
-    description: "Visual weekly/monthly workforce shift roster and schedule assignment.",
-    keywords: ["schedules", "roster", "shift schedule", "work schedule", "assign shifts", "shift roster"],
-    actions: ["Assign employees to shifts", "View calendar roster", "Manage rotational shifts"],
-    tips: "Use bulk assignment to assign entire departments to a shift at once."
-  },
-
-  // Operations - Projects
-  {
-    name: "Active Projects",
+    name: "Projects",
     category: "Operations",
     href: "/projects",
     icon: "🏗️",
-    description: "Overview of all active and completed construction/engineering projects, milestones, and budgets.",
-    keywords: ["project", "projects", "active projects", "sites", "construction projects", "project list", "all projects"],
-    actions: ["View project progress", "Filter by status", "Inspect project budgets"],
-    tips: "Click on any project to view its detailed task board, materials, and expenses."
+    description: "Active construction and internal projects tracking. Includes budgets, client links, and automated completion %.",
+    keywords: ["projects", "sites", "construction", "active projects", "project list", "jobs"],
+    actions: ["View project statuses", "Check automated completion percentage", "Link project to client"],
+    tips: "Completion percentage is calculated automatically based on the ratio of completed tasks to total tasks."
   },
   {
-    name: "Create Project",
-    category: "Operations",
-    href: "/projects/new",
-    icon: "➕",
-    description: "Initiation form to set up a new project with client, timeline, and allocated budget.",
-    keywords: ["create project", "new project", "add project", "start project", "project setup"],
-    requiredRoles: ["SUPER_ADMIN", "ADMIN", "PROJECT_MANAGER"],
-    actions: ["Set project title & code", "Assign client & project manager", "Define budget and target end date"],
-    tips: "Ensure a client is created in CRM before linking to a project."
-  },
-
-  // Operations - Tasks
-  {
-    name: "All Tasks",
+    name: "Tasks",
     category: "Operations",
     href: "/tasks",
-    icon: "✅",
-    description: "Tabular list of operational and engineering tasks filterable by priority, due date, and assignee.",
-    keywords: ["task", "tasks", "all tasks", "task list", "my tasks", "assigned tasks", "todos", "work items"],
-    actions: ["Search tasks", "Filter by priority (Urgent/High/Medium/Low)", "Mark tasks as complete"],
-    tips: "Filter by assignee to see tasks assigned directly to you."
+    icon: "📋",
+    description: "Detailed task list across all projects. Includes assignment, priority, status, and deadlines.",
+    keywords: ["tasks", "todo", "assignments", "work items", "deadlines", "jobs"],
+    actions: ["Assign tasks to employees", "Update task status", "Edit task deadlines"],
+    tips: "You can toggle to the Kanban Board view for a visual workflow representation."
   },
   {
-    name: "Kanban Board",
-    category: "Operations",
-    href: "/tasks/board",
-    icon: "📌",
-    description: "Interactive drag-and-drop Kanban task board (To Do, In Progress, Under Review, Done).",
-    keywords: ["kanban", "kanban board", "task board", "drag and drop tasks", "sprint board", "progress board"],
-    actions: ["Drag tasks between columns", "Update task progress", "Create quick tasks"],
-    tips: "Drag tasks to 'Under Review' when waiting on quality/manager signoff."
-  },
-  {
-    name: "Daily Site Reports",
+    name: "Site Reports",
     category: "Operations",
     href: "/reports/site",
     icon: "📝",
-    description: "Site activity logs capturing weather, workforce turnout, progress notes, and daily blockers.",
-    keywords: ["site report", "daily report", "daily site report", "dsr", "site logs", "site activity", "field report"],
-    actions: ["Submit daily log", "Record weather conditions", "Log site incidents and progress"],
-    tips: "Submit daily logs by end of shift for accurate operational tracking."
+    description: "Daily logging of site progress, weather conditions, manpower, and critical blockers.",
+    keywords: ["site report", "daily report", "progress report", "weather log", "blockers", "site log"],
+    actions: ["Log daily site progress", "Report site blockers", "Track weather impacts"],
+    tips: "Consistent daily logging helps project managers identify scope creep and delays early."
   },
   {
-    name: "Safety Management",
+    name: "Safety Incidents",
     category: "Operations",
     href: "/safety",
-    icon: "🦺",
-    description: "Incident logging, safety audit records, hazard prevention, and PPE compliance.",
-    keywords: ["safety", "safety management", "incident", "accidents", "hazard", "ppe", "safety audit", "safety report"],
-    actions: ["Report safety incident", "Log safety inspection", "Track hazard resolutions"],
-    tips: "Ensure all incidents are logged within 24 hours for safety compliance."
+    icon: "🛡️",
+    description: "Log and track workplace accidents, near-misses, and safety compliance issues.",
+    keywords: ["safety", "incidents", "accidents", "hazards", "near miss", "osha", "compliance", "injuries"],
+    actions: ["Report a safety incident", "Track open safety investigations", "Review incident severity metrics"],
+    tips: "High severity incidents are highlighted at the top of the safety dashboard."
   },
 
   // Resources
@@ -223,30 +143,30 @@ export const SYSTEM_ROUTES: RouteInfo[] = [
     category: "Resources",
     href: "/materials",
     icon: "🧱",
-    description: "Warehouse inventory tracking, raw material stock levels, unit costs, and reorder warnings.",
-    keywords: ["materials", "inventory", "stock", "raw materials", "warehouse", "supplies", "items", "material stock"],
-    actions: ["Check stock quantity", "View low-stock warnings", "Log material usage"],
-    tips: "Items below their reorder threshold will be flagged automatically."
+    description: "Inventory tracking for construction materials (cement, steel, etc.) with reorder level alerts.",
+    keywords: ["materials", "inventory", "stock", "cement", "supplies", "warehouse", "reorder"],
+    actions: ["Check material stock", "Update inventory levels", "Identify low-stock items"],
+    tips: "Items falling below their reorder level are automatically flagged on the main dashboard."
   },
   {
     name: "Equipment",
     category: "Resources",
     href: "/equipment",
     icon: "🚜",
-    description: "Heavy machinery and tool tracking, maintenance logs, and site deployment allocations.",
-    keywords: ["equipment", "machinery", "tools", "vehicles", "assets", "maintenance", "heavy equipment"],
-    actions: ["View equipment status", "Schedule maintenance", "Assign equipment to site"],
-    tips: "Track maintenance dates to prevent equipment breakdowns on site."
+    description: "Fleet and heavy machinery tracking, including allocation status and maintenance logs.",
+    keywords: ["equipment", "machinery", "vehicles", "assets", "tools", "fleet", "maintenance"],
+    actions: ["Check equipment availability", "Log maintenance notes", "Assign equipment to project"],
+    tips: "Keep maintenance notes updated to prevent unexpected breakdowns on site."
   },
   {
     name: "Procurement",
     category: "Resources",
     href: "/procurement",
     icon: "🛒",
-    description: "Purchase orders (PO), requisition workflows, supplier approvals, and order tracking.",
-    keywords: ["procurement", "purchase orders", "po", "orders", "requisition", "purchase request", "buy materials"],
-    actions: ["Create purchase order", "Approve PO", "Track supplier delivery"],
-    tips: "Ensure vendor is selected to auto-populate default payment terms."
+    description: "Purchase Order (PO) generation, approval, and tracking with multiple line items.",
+    keywords: ["procurement", "purchase orders", "po", "buying", "purchasing", "orders", "requisitions"],
+    actions: ["Create new Purchase Order", "Add line items to PO", "Approve pending POs"],
+    tips: "PO totals are auto-calculated as you add individual line items."
   },
 
   // CRM & Entities
@@ -255,7 +175,7 @@ export const SYSTEM_ROUTES: RouteInfo[] = [
     category: "CRM & Entities",
     href: "/clients",
     icon: "🤝",
-    description: "Client directory, company contacts, active service contracts, and billing information.",
+    description: "Directory of clients and customers associated with your projects.",
     keywords: ["client", "clients", "customers", "client list", "client directory", "accounts"],
     actions: ["Add client", "View client contracts", "Inspect client projects"],
     tips: "You can view all past and current projects linked to each client."
@@ -274,7 +194,7 @@ export const SYSTEM_ROUTES: RouteInfo[] = [
     name: "Vendors",
     category: "CRM & Entities",
     href: "/vendors",
-    icon: "🏭",
+    icon: "🏢",
     description: "Material suppliers and service providers, GST/tax IDs, payment terms, and catalogues.",
     keywords: ["vendor", "vendors", "suppliers", "supplier list", "vendor list", "dealers"],
     actions: ["Add vendor", "Check vendor terms", "Link vendor to procurement orders"],
@@ -304,10 +224,21 @@ export const SYSTEM_ROUTES: RouteInfo[] = [
     tips: "Run payroll after verifying attendance timesheets and approved leave requests."
   },
   {
+    name: "Company Documents",
+    category: "Finance & Admin",
+    href: "/admin/documents",
+    icon: "📁",
+    description: "Global repository for company-wide files, policies, letterheads, and tax certificates.",
+    keywords: ["company documents", "policies", "global files", "templates", "admin documents"],
+    requiredRoles: ["SUPER_ADMIN", "ADMIN"],
+    actions: ["Upload company policies", "Create organizational folders", "Download blank templates"],
+    tips: "These files are accessible only by Admins, unlike employee-specific HR documents."
+  },
+  {
     name: "Company Profile",
     category: "Finance & Admin",
     href: "/settings",
-    icon: "🏢",
+    icon: "⚙️",
     description: "Company organization details, tax numbers, corporate address, and currency settings.",
     keywords: ["company settings", "company profile", "organization", "company info", "settings"],
     requiredRoles: ["SUPER_ADMIN", "ADMIN"],
@@ -318,7 +249,7 @@ export const SYSTEM_ROUTES: RouteInfo[] = [
     name: "User Roles & Access",
     category: "Finance & Admin",
     href: "/settings/users",
-    icon: "🔐",
+    icon: "🔑",
     description: "Super Admin portal to manage system logins, assign RBAC roles, and activate/suspend users.",
     keywords: ["user roles", "user management", "users", "roles", "rbac", "permissions", "create user", "admin users", "manage users"],
     requiredRoles: ["SUPER_ADMIN", "ADMIN"],
@@ -329,7 +260,7 @@ export const SYSTEM_ROUTES: RouteInfo[] = [
     name: "Preferences",
     category: "Finance & Admin",
     href: "/settings/preferences",
-    icon: "⚙️",
+    icon: "🎛️",
     description: "System-wide preferences, notifications, theme toggles, and regional date formats.",
     keywords: ["preferences", "system preferences", "notifications", "regional settings", "theme"],
     actions: ["Configure notification alerts", "Set date format", "Adjust display options"],

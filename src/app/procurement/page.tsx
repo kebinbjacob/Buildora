@@ -1,199 +1,353 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { getPurchaseOrders, createPurchaseOrder, updatePurchaseOrder, deletePurchaseOrder, PurchaseOrder, POLineItem } from '@/lib/services/resourceService';
 import { getVendors, Vendor } from '@/lib/services/crmService';
 import { getProjects, Project } from '@/lib/services/projectService';
 import styles from '../expenses/expenses.module.css';
+import { getCompanySettings } from '@/lib/services/settingsService';
 
 export default function ProcurementPage() {
   const [pos, setPos] = useState<PurchaseOrder[]>([]);
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [companySettings, setCompanySettings] = useState<any>({});
+  
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [saving, setSaving] = useState(false);
+  
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    po_number: '',
+    vendor_id: '',
+    project_id: '',
+    order_date: new Date().toISOString().split('T')[0],
+    expected_delivery: '',
+    status: 'Draft',
+    tax_amount: 0,
+    freight_amount: 0,
+    discount_amount: 0
+  });
   
   const [lineItems, setLineItems] = useState<POLineItem[]>([]);
-  const [form, setForm] = useState({ po_number: '', vendor_id: '', project_id: '', order_date: '', expected_delivery: '', total_amount: 0, status: 'Draft' });
 
-  const load = async () => {
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  async function loadData() {
     setLoading(true);
     try {
-      const [p, v, prj] = await Promise.all([getPurchaseOrders(), getVendors(), getProjects()]);
-      setPos(p);
-      setVendors(v);
-      setProjects(prj);
-    } catch(e) {} finally { setLoading(false); }
-  };
-
-  useEffect(() => { load(); }, []);
-
-  const handleDelete = async (id: string, poNumber: string) => {
-    if (!window.confirm(`Are you sure you want to delete purchase order "${poNumber}"?`)) return;
-    try {
-      await deletePurchaseOrder(id);
-      await load();
-    } catch (err) {
-      alert('Failed to delete purchase order');
+      const [posData, vData, pData, settingsData] = await Promise.all([
+        getPurchaseOrders(),
+        getVendors(),
+        getProjects(),
+        getCompanySettings()
+      ]);
+      setPos(posData);
+      setVendors(vData);
+      setProjects(pData);
+      setCompanySettings(settingsData);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
     }
-  };
+  }
+
+  const subtotal = useMemo(() => {
+    return lineItems.reduce((acc, item) => acc + (Number(item.quantity || 0) * Number(item.unit_price || 0)), 0);
+  }, [lineItems]);
+
+  const computedTotal = useMemo(() => {
+    return subtotal + Number(form.tax_amount || 0) + Number(form.freight_amount || 0) - Number(form.discount_amount || 0);
+  }, [subtotal, form.tax_amount, form.freight_amount, form.discount_amount]);
 
   const openModal = (po?: PurchaseOrder) => {
     if (po) {
-      setEditingId(po.id || null);
-      setLineItems(po.line_items && Array.isArray(po.line_items) ? po.line_items : []);
+      setEditingId(po.id!);
       setForm({
         po_number: po.po_number,
         vendor_id: po.vendor_id,
         project_id: po.project_id || '',
         order_date: po.order_date,
         expected_delivery: po.expected_delivery || '',
-        total_amount: po.total_amount,
-        status: po.status || 'Draft'
+        status: po.status,
+        tax_amount: po.tax_amount || 0,
+        freight_amount: po.freight_amount || 0,
+        discount_amount: po.discount_amount || 0
       });
+      setLineItems(po.line_items || []);
     } else {
       setEditingId(null);
+      setForm({
+        po_number: '',
+        vendor_id: '',
+        project_id: '',
+        order_date: new Date().toISOString().split('T')[0],
+        expected_delivery: '',
+        status: 'Draft',
+        tax_amount: 0,
+        freight_amount: 0,
+        discount_amount: 0
+      });
       setLineItems([{ description: '', quantity: 1, unit_price: 0 }]);
-      setForm({ po_number: '', vendor_id: '', project_id: '', order_date: '', expected_delivery: '', total_amount: 0, status: 'Draft' });
     }
     setShowModal(true);
   };
 
   const updateLineItem = (index: number, field: keyof POLineItem, value: string | number) => {
-    setLineItems(prev => {
-      const next = [...prev];
-      next[index] = { ...next[index], [field]: value };
-      return next;
-    });
+    const updated = [...lineItems];
+    updated[index] = { ...updated[index], [field]: value };
+    setLineItems(updated);
   };
 
   const removeLineItem = (index: number) => {
-    setLineItems(prev => prev.filter((_, i) => i !== index));
+    setLineItems(lineItems.filter((_, idx) => idx !== index));
   };
-
-  const computedTotal = lineItems.length > 0
-    ? lineItems.reduce((sum, item) => sum + ((Number(item.quantity) || 0) * (Number(item.unit_price) || 0)), 0)
-    : Number(form.total_amount) || 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validation
+    if (lineItems.length === 0) {
+      alert("Please add at least one line item.");
+      return;
+    }
+    for (const item of lineItems) {
+      if (!item.description) return alert("Line item description is required.");
+      if (item.quantity <= 0) return alert("Quantities must be positive.");
+      if (item.unit_price < 0) return alert("Unit price cannot be negative.");
+    }
+    if (form.expected_delivery && form.expected_delivery < form.order_date) {
+       // Just a warning for delivery dates, allow if user insists (might be historical)
+       if (!confirm("Expected delivery date is before the order date. Continue?")) return;
+    }
+    
+    // Duplicate check
+    const duplicate = pos.find(p => p.po_number.toLowerCase() === form.po_number.toLowerCase() && p.id !== editingId);
+    if (duplicate) {
+      alert("PO Number already exists. Please choose a unique PO Number.");
+      return;
+    }
+
     setSaving(true);
     try {
-      const payload = {
-        ...form,
-        line_items: lineItems,
-        total_amount: computedTotal,
+      const payload: Partial<PurchaseOrder> = {
+        po_number: form.po_number,
+        vendor_id: form.vendor_id,
         project_id: form.project_id || null,
+        order_date: form.order_date,
         expected_delivery: form.expected_delivery || null,
-        status: form.status
+        status: form.status,
+        total_amount: computedTotal,
+        tax_amount: Number(form.tax_amount || 0),
+        freight_amount: Number(form.freight_amount || 0),
+        discount_amount: Number(form.discount_amount || 0),
+        line_items: lineItems
       };
+
       if (editingId) {
         await updatePurchaseOrder(editingId, payload);
       } else {
         await createPurchaseOrder(payload);
       }
       setShowModal(false);
-      await load();
-    } catch (err) { alert('Failed to save purchase order'); }
-    finally { setSaving(false); }
+      loadData();
+    } catch (err: any) {
+      alert(err.message || 'Failed to save PO');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  // R13 Search & Filter
-  const [search, setSearch] = useState('');
-  const [vendorFilter, setVendorFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-
-  const filteredPOs = pos.filter(po => {
-    if (vendorFilter && po.vendor_id !== vendorFilter) return false;
-    if (statusFilter !== 'All' && po.status !== statusFilter) return false;
-    if (search) {
-      const q = search.toLowerCase();
-      const matchPO = po.po_number.toLowerCase().includes(q);
-      const matchVendor = po.vendors?.name?.toLowerCase().includes(q);
-      const matchProject = po.projects?.name?.toLowerCase().includes(q);
-      if (!matchPO && !matchVendor && !matchProject) return false;
+  const handleDelete = async (id: string, po_number: string) => {
+    if (!confirm(`Are you sure you want to delete PO ${po_number}?`)) return;
+    try {
+      await deletePurchaseOrder(id);
+      loadData();
+    } catch (err: any) {
+      alert(err.message || 'Failed to delete');
     }
-    return true;
-  });
+  };
+
+  const handlePrint = (po: PurchaseOrder) => {
+    const v = vendors.find(v => v.id === po.vendor_id);
+    const p = projects.find(p => p.id === po.project_id);
+    
+    const sub = (po.line_items || []).reduce((acc, item) => acc + (Number(item.quantity||0) * Number(item.unit_price||0)), 0);
+
+    const printHtml = `
+      <html>
+        <head>
+          <title>PO ${po.po_number}</title>
+          <style>
+            body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; padding: 40px; }
+            h1 { font-size: 28px; color: #111; margin-bottom: 5px; }
+            .header-grid { display: flex; justify-content: space-between; margin-bottom: 40px; }
+            .company-details { font-size: 14px; color: #555; }
+            .po-details { text-align: right; }
+            .po-details p { margin: 4px 0; }
+            .status-badge { display: inline-block; padding: 4px 8px; border-radius: 4px; background: #eee; font-weight: bold; font-size: 14px; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+            th { background: #f8f9fa; border-bottom: 2px solid #ddd; padding: 12px 8px; text-align: left; }
+            td { padding: 12px 8px; border-bottom: 1px solid #ddd; }
+            .num { text-align: right; }
+            .totals { width: 300px; float: right; margin-top: 20px; }
+            .totals table th, .totals table td { padding: 8px; border: none; border-bottom: 1px solid #eee; }
+            .totals table tr:last-child td, .totals table tr:last-child th { border-bottom: none; font-weight: bold; font-size: 18px; border-top: 2px solid #333; }
+            .signatures { margin-top: 80px; display: flex; justify-content: space-between; }
+            .sig-box { width: 200px; border-top: 1px solid #333; padding-top: 5px; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="header-grid">
+            <div class="company-details">
+              <h1>PURCHASE ORDER</h1>
+              <strong>${companySettings?.companyName || 'Company Name'}</strong><br/>
+              ${companySettings?.address || 'Company Address'}<br/>
+              Registration: ${companySettings?.registrationNumber || 'N/A'}
+            </div>
+            <div class="po-details">
+              <span class="status-badge">${po.status}</span>
+              <p><strong>PO Number:</strong> ${po.po_number}</p>
+              <p><strong>Date:</strong> ${po.order_date}</p>
+              <p><strong>Expected Delivery:</strong> ${po.expected_delivery || 'N/A'}</p>
+              <p><strong>Vendor:</strong> ${v?.name || 'N/A'}</p>
+              <p><strong>Project:</strong> ${p?.name || 'N/A'}</p>
+            </div>
+          </div>
+          
+          <table>
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th class="num">Qty</th>
+                <th class="num">Unit Price (OMR)</th>
+                <th class="num">Amount (OMR)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(po.line_items || []).map(item => `
+                <tr>
+                  <td>${item.description}</td>
+                  <td class="num">${item.quantity}</td>
+                  <td class="num">${Number(item.unit_price).toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                  <td class="num">${(Number(item.quantity) * Number(item.unit_price)).toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div class="totals">
+            <table>
+              <tr>
+                <th>Subtotal</th>
+                <td class="num">${sub.toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+              </tr>
+              ${po.discount_amount ? `<tr><th>Discount</th><td class="num">- ${Number(po.discount_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td></tr>` : ''}
+              ${po.freight_amount ? `<tr><th>Freight</th><td class="num">${Number(po.freight_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td></tr>` : ''}
+              ${po.tax_amount ? `<tr><th>Tax</th><td class="num">${Number(po.tax_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td></tr>` : ''}
+              <tr>
+                <th>Total (OMR)</th>
+                <td class="num">${Number(po.total_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+              </tr>
+            </table>
+          </div>
+
+          <div style="clear: both;"></div>
+
+          <div class="signatures">
+            <div class="sig-box">Prepared By</div>
+            <div class="sig-box">Authorized Signature</div>
+          </div>
+          <script>
+            window.onload = () => { window.print(); }
+          </script>
+        </body>
+      </html>
+    `;
+
+    const printWin = window.open('', '_blank');
+    if (printWin) {
+      printWin.document.open();
+      printWin.document.write(printHtml);
+      printWin.document.close();
+    } else {
+      alert("Please allow popups to print.");
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch(status) {
+      case 'Draft': return { bg: 'rgba(255,255,255,0.05)', color: '#cbd5e1' };
+      case 'Pending Approval': return { bg: 'rgba(234, 179, 8, 0.2)', color: '#fde047' };
+      case 'Approved': return { bg: 'rgba(56, 189, 248, 0.2)', color: '#7dd3fc' };
+      case 'Ordered': return { bg: 'rgba(99,102,241,0.2)', color: '#818cf8' };
+      case 'Partially Received': return { bg: 'rgba(249, 115, 22, 0.2)', color: '#fdba74' };
+      case 'Received': return { bg: 'rgba(16, 185, 129, 0.2)', color: '#6ee7b7' };
+      case 'Paid': return { bg: 'rgba(34, 197, 94, 0.2)', color: '#86efac' };
+      case 'Cancelled': return { bg: 'rgba(239, 68, 68, 0.2)', color: '#fca5a5' };
+      default: return { bg: 'rgba(99,102,241,0.2)', color: '#818cf8' };
+    }
+  };
 
   return (
     <div className={styles.container}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Procurement (PO)</h1>
-          <p className={styles.subtitle}>Manage purchase orders and vendor deliveries.</p>
+          <h1 className={styles.title}>Procurement</h1>
+          <p className={styles.subtitle}>Manage purchase orders and vendor requisitions</p>
         </div>
-        <button onClick={() => openModal()} className={styles.newBtn}>+ Create PO</button>
+        <button className={styles.primaryBtn} onClick={() => openModal()}>+ Create PO</button>
       </header>
 
-      {/* R13: Search & Filter Toolbar */}
-      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '1.5rem', background: 'rgba(255,255,255,0.03)', padding: '14px 18px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
-        <input
-          type="text"
-          placeholder="🔍 Search PO number, vendor, or project..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className={styles.fi}
-          style={{ flex: 1, minWidth: '220px' }}
-        />
-        <select
-          value={vendorFilter}
-          onChange={e => setVendorFilter(e.target.value)}
-          className={styles.fi}
-          style={{ width: 'auto', minWidth: '160px' }}
-        >
-          <option value="">All Vendors</option>
-          {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
-        </select>
-        <select
-          value={statusFilter}
-          onChange={e => setStatusFilter(e.target.value)}
-          className={styles.fi}
-          style={{ width: 'auto', minWidth: '130px' }}
-        >
-          <option value="All">All Statuses</option>
-          <option value="Draft">Draft</option>
-          <option value="Sent">Sent</option>
-          <option value="Delivered">Delivered</option>
-          <option value="Paid">Paid</option>
-        </select>
-        {(search || vendorFilter || statusFilter !== 'All') && (
-          <button
-            onClick={() => { setSearch(''); setVendorFilter(''); setStatusFilter('All'); }}
-            className={styles.cancelBtn}
-            style={{ padding: '8px 14px', fontSize: '0.85rem' }}
-          >
-            Clear
-          </button>
-        )}
-      </div>
-
       <div className={styles.tableCard}>
-        {loading ? <div className={styles.loading}>Loading purchase orders...</div> : (
+        {loading ? (
+          <div className={styles.loading}>Loading purchase orders...</div>
+        ) : (
           <table className={styles.table}>
             <thead>
-              <tr><th>PO Number</th><th>Vendor</th><th>Project</th><th>Order Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+              <tr>
+                <th>PO Number</th>
+                <th>Vendor</th>
+                <th>Project</th>
+                <th>Date</th>
+                <th>Expected Delivery</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
             </thead>
             <tbody>
-              {filteredPOs.map(po => (
-                <tr key={po.id}>
-                  <td className={styles.boldCell}>{po.po_number}</td>
-                  <td>{po.vendors?.name || '—'}</td>
-                  <td>{po.projects?.name || '—'}</td>
-                  <td className={styles.subCell}>{po.order_date}</td>
-                  <td className={styles.boldCell}>OMR {po.total_amount?.toLocaleString('en-OM')}</td>
-                  <td><span className={styles.categoryBadge} style={{ background: po.status === 'Draft' ? 'rgba(255,255,255,0.05)' : 'rgba(99,102,241,0.2)', color: po.status === 'Draft' ? '#cbd5e1' : '#818cf8' }}>{po.status}</span></td>
-                  <td>
-                    <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                      <button className={styles.actionSelect} onClick={() => openModal(po)}>Edit</button>
-                      <button className={styles.deleteBtn} onClick={() => handleDelete(po.id!, po.po_number)}>Delete</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {pos.length === 0 && <tr><td colSpan={7} className={styles.loading}>No purchase orders found.</td></tr>}
+              {pos.map(po => {
+                const sColor = getStatusColor(po.status);
+                const isOverdue = po.expected_delivery && (po.status === 'Ordered' || po.status === 'Approved' || po.status === 'Partially Received') && new Date(po.expected_delivery) < new Date();
+                return (
+                  <tr key={po.id}>
+                    <td className={styles.boldCell}>{po.po_number}</td>
+                    <td>{po.vendors?.name || '--'}</td>
+                    <td>{po.projects?.name || 'Overhead'}</td>
+                    <td className={styles.subCell}>{po.order_date}</td>
+                    <td className={styles.subCell}>
+                      {po.expected_delivery || '--'}
+                      {isOverdue && <span style={{ color: '#ef4444', marginLeft: '6px', fontSize: '11px', fontWeight: 'bold' }}>(Overdue)</span>}
+                    </td>
+                    <td className={styles.boldCell}>OMR {po.total_amount?.toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                    <td><span className={styles.categoryBadge} style={{ background: sColor.bg, color: sColor.color }}>{po.status}</span></td>
+                    <td>
+                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                        <button className={styles.actionSelect} onClick={() => handlePrint(po)}>Print / PDF</button>
+                        {po.status !== 'Paid' && <button className={styles.actionSelect} onClick={() => openModal(po)}>Edit</button>}
+                        {po.status !== 'Paid' && <button className={styles.deleteBtn} onClick={() => handleDelete(po.id!, po.po_number)}>Delete</button>}
+                        {po.status === 'Paid' && <button className={styles.deleteBtn} onClick={() => { setEditingId(po.id!); setForm({ po_number: po.po_number, vendor_id: po.vendor_id, project_id: po.project_id || '', order_date: po.order_date, expected_delivery: po.expected_delivery || '', status: 'Cancelled', tax_amount: po.tax_amount || 0, freight_amount: po.freight_amount || 0, discount_amount: po.discount_amount || 0 }); setLineItems(po.line_items || []); setTimeout(() => handleSubmit(new Event('submit') as any), 100); }} title="Void this paid order">Void</button>}
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+              {pos.length === 0 && <tr><td colSpan={8} className={styles.loading}>No purchase orders found.</td></tr>}
             </tbody>
           </table>
         )}
@@ -201,7 +355,7 @@ export default function ProcurementPage() {
 
       {showModal && (
         <div className={styles.overlay} onClick={() => setShowModal(false)}>
-          <div className={styles.modal} onClick={e => e.stopPropagation()} style={{ maxWidth: '680px' }}>
+          <div className={styles.modal} onClick={e => e.stopPropagation()} style={{ maxWidth: '800px' }}>
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>{editingId ? 'Edit Purchase Order' : 'Create Purchase Order'}</h2>
               <button className={styles.closeBtn} onClick={() => setShowModal(false)}>✕</button>
@@ -223,16 +377,17 @@ export default function ProcurementPage() {
                     {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </select>
                 </div>
-                <div className={styles.fg}>
-                  <label className={styles.fl}>Total Amount (OMR ) *</label>
-                  <input
-                    type="number"
-                    required
-                    value={computedTotal}
-                    readOnly
-                    className={styles.fi}
-                    style={{ background: 'rgba(255,255,255,0.03)', color: '#10b981', fontWeight: 700 }}
-                  />
+                <div className={styles.fg}><label className={styles.fl}>Status</label>
+                  <select value={form.status} onChange={e => setForm(f => ({...f, status: e.target.value}))} className={styles.fi} disabled={form.status === 'Paid'}>
+                    <option value="Draft">Draft</option>
+                    <option value="Pending Approval">Pending Approval</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Ordered">Ordered</option>
+                    <option value="Partially Received">Partially Received</option>
+                    <option value="Received">Received</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
                 </div>
               </div>
               <div className={styles.formGrid}>
@@ -240,7 +395,6 @@ export default function ProcurementPage() {
                 <div className={styles.fg}><label className={styles.fl}>Expected Delivery</label><input type="date" value={form.expected_delivery} onChange={e => setForm(f => ({...f, expected_delivery: e.target.value}))} className={styles.fi} /></div>
               </div>
 
-              {/* Line Items Repeater */}
               <div style={{ marginTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '0.75rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
                   <label className={styles.fl}>Line Items ({lineItems.length})</label>
@@ -253,9 +407,10 @@ export default function ProcurementPage() {
                   </button>
                 </div>
                 {lineItems.map((item, idx) => (
-                  <div key={idx} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1.2fr 1fr auto', gap: '8px', marginBottom: '8px', alignItems: 'center' }}>
+                  <div key={idx} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1.2fr 1.5fr auto', gap: '8px', marginBottom: '8px', alignItems: 'center' }}>
                     <input
                       placeholder="Item Description"
+                      required
                       value={item.description}
                       onChange={e => updateLineItem(idx, 'description', e.target.value)}
                       className={styles.fi}
@@ -263,7 +418,9 @@ export default function ProcurementPage() {
                     />
                     <input
                       type="number"
-                      min="1"
+                      min="0.01"
+                      step="any"
+                      required
                       placeholder="Qty"
                       value={item.quantity}
                       onChange={e => updateLineItem(idx, 'quantity', Number(e.target.value))}
@@ -274,6 +431,7 @@ export default function ProcurementPage() {
                       type="number"
                       min="0"
                       step="0.01"
+                      required
                       placeholder="Unit Price"
                       value={item.unit_price}
                       onChange={e => updateLineItem(idx, 'unit_price', Number(e.target.value))}
@@ -281,7 +439,7 @@ export default function ProcurementPage() {
                       style={{ padding: '6px 8px' }}
                     />
                     <span style={{ fontSize: '0.85rem', color: '#10b981', fontWeight: 600 }}>
-                      OMR {((Number(item.quantity) || 0) * (Number(item.unit_price) || 0)).toLocaleString('en-OM')}
+                      OMR {((Number(item.quantity) || 0) * (Number(item.unit_price) || 0)).toLocaleString('en-OM', {minimumFractionDigits:2})}
                     </span>
                     <button
                       type="button"
@@ -295,17 +453,32 @@ export default function ProcurementPage() {
                 ))}
               </div>
 
-              {editingId && (
-                <div className={styles.fg}><label className={styles.fl}>Status</label>
-                  <select value={form.status} onChange={e => setForm(f => ({...f, status: e.target.value}))} className={styles.fi}>
-                    <option value="Draft">Draft</option>
-                    <option value="Sent">Sent</option>
-                    <option value="Delivered">Delivered</option>
-                    <option value="Paid">Paid</option>
-                  </select>
+              <div style={{ marginTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '1rem', display: 'flex', gap: '20px', justifyContent: 'flex-end' }}>
+                <div style={{ width: '250px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <span style={{ color: '#94a3b8', fontSize: '14px' }}>Subtotal:</span>
+                    <span style={{ color: '#f8fafc', fontWeight: 600 }}>{subtotal.toLocaleString('en-OM', {minimumFractionDigits:2})}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', alignItems: 'center' }}>
+                    <span style={{ color: '#94a3b8', fontSize: '14px' }}>Discount:</span>
+                    <input type="number" min="0" step="0.01" value={form.discount_amount} onChange={e => setForm(f => ({...f, discount_amount: Number(e.target.value)}))} className={styles.fi} style={{ width: '100px', padding: '4px', textAlign: 'right' }} />
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', alignItems: 'center' }}>
+                    <span style={{ color: '#94a3b8', fontSize: '14px' }}>Freight:</span>
+                    <input type="number" min="0" step="0.01" value={form.freight_amount} onChange={e => setForm(f => ({...f, freight_amount: Number(e.target.value)}))} className={styles.fi} style={{ width: '100px', padding: '4px', textAlign: 'right' }} />
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', alignItems: 'center' }}>
+                    <span style={{ color: '#94a3b8', fontSize: '14px' }}>Tax:</span>
+                    <input type="number" min="0" step="0.01" value={form.tax_amount} onChange={e => setForm(f => ({...f, tax_amount: Number(e.target.value)}))} className={styles.fi} style={{ width: '100px', padding: '4px', textAlign: 'right' }} />
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '12px' }}>
+                    <span style={{ color: '#cbd5e1', fontWeight: 'bold' }}>Total (OMR):</span>
+                    <span style={{ color: '#10b981', fontWeight: 'bold', fontSize: '18px' }}>{computedTotal.toLocaleString('en-OM', {minimumFractionDigits:2})}</span>
+                  </div>
                 </div>
-              )}
-              <div className={styles.modalFooter}>
+              </div>
+
+              <div className={styles.modalFooter} style={{ marginTop: '20px' }}>
                 <button type="button" onClick={() => setShowModal(false)} className={styles.cancelBtn}>Cancel</button>
                 <button type="submit" disabled={saving} className={styles.submitBtn}>{saving ? 'Saving...' : (editingId ? 'Save Changes' : 'Create PO')}</button>
               </div>
@@ -316,5 +489,3 @@ export default function ProcurementPage() {
     </div>
   );
 }
-
-

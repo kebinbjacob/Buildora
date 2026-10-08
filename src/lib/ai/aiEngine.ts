@@ -253,7 +253,7 @@ export async function processAIQuery(ctx: ProcessQueryContext): Promise<ChatMess
     return {
       id: generateId(),
       sender: 'assistant',
-      text: `📍 You are currently on **${current.icon} ${current.name}** (${current.category}).\n\n${current.description}\n\n**Common actions on this screen:**\n${current.actions.map(a => `• ${a}`).join('\n')}`,
+      text: `📍 You are currently on **${current.icon} ${current.name}** (${current.category}).\n\n${current.description}\n\n**Common actions on this screen:**\n${(current.actions || []).map(a => `• ${a}`).join('\n')}`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       actionCard: {
         type: 'navigation',
