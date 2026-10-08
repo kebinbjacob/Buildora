@@ -64,6 +64,24 @@ export default function ProcurementPage() {
     return subtotal + Number(form.tax_amount || 0) + Number(form.freight_amount || 0) - Number(form.discount_amount || 0);
   }, [subtotal, form.tax_amount, form.freight_amount, form.discount_amount]);
 
+  const generatePONumber = () => {
+    const year = new Date().getFullYear();
+    const prefix = `PO-${year}-`;
+    const currentYearPOs = pos.filter(p => p.po_number?.toUpperCase().startsWith(prefix));
+    if (currentYearPOs.length === 0) return `${prefix}001`;
+    
+    const maxNum = currentYearPOs.reduce((max, p) => {
+      const parts = p.po_number.split('-');
+      if (parts.length >= 3) {
+        const numPart = parseInt(parts[2], 10);
+        if (!isNaN(numPart) && numPart > max) return numPart;
+      }
+      return max;
+    }, 0);
+    
+    return `${prefix}${(maxNum + 1).toString().padStart(3, '0')}`;
+  };
+
   const openModal = (po?: PurchaseOrder) => {
     if (po) {
       setEditingId(po.id!);
@@ -82,7 +100,7 @@ export default function ProcurementPage() {
     } else {
       setEditingId(null);
       setForm({
-        po_number: '',
+        po_number: generatePONumber(),
         vendor_id: '',
         project_id: '',
         order_date: new Date().toISOString().split('T')[0],
