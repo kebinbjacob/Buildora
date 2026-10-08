@@ -15,6 +15,7 @@ export default function ProcurementPage() {
   
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [previewPO, setPreviewPO] = useState<PurchaseOrder | null>(null);
   const [saving, setSaving] = useState(false);
   
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -356,7 +357,7 @@ export default function ProcurementPage() {
                     <td><span className={styles.categoryBadge} style={{ background: sColor.bg, color: sColor.color }}>{po.status}</span></td>
                     <td>
                       <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                        <button className={styles.actionSelect} onClick={() => handlePrint(po)}>Print / PDF</button>
+                        <button className={styles.actionSelect} onClick={() => setPreviewPO(po)} style={{ background: '#3b82f6', color: 'white', border: 'none' }}>Preview</button>
                         {po.status !== 'Paid' && <button className={styles.actionSelect} onClick={() => openModal(po)}>Edit</button>}
                         {po.status !== 'Paid' && <button className={styles.deleteBtn} onClick={() => handleDelete(po.id!, po.po_number)}>Delete</button>}
                         {po.status === 'Paid' && <button className={styles.deleteBtn} onClick={() => { setEditingId(po.id!); setForm({ po_number: po.po_number, vendor_id: po.vendor_id, project_id: po.project_id || '', order_date: po.order_date, expected_delivery: po.expected_delivery || '', status: 'Cancelled', tax_amount: po.tax_amount || 0, freight_amount: po.freight_amount || 0, discount_amount: po.discount_amount || 0 }); setLineItems(po.line_items || []); setTimeout(() => handleSubmit(new Event('submit') as any), 100); }} title="Void this paid order">Void</button>}
@@ -504,6 +505,88 @@ export default function ProcurementPage() {
           </div>
         </div>
       )}
+      {previewPO && (() => {
+        const v = vendors.find(v => v.id === previewPO.vendor_id);
+        const p = projects.find(p => p.id === previewPO.project_id);
+        const sub = (previewPO.line_items || []).reduce((acc, item) => acc + (Number(item.quantity||0) * Number(item.unit_price||0)), 0);
+        
+        return (
+          <div className={styles.overlay} onClick={() => setPreviewPO(null)}>
+            <div className={styles.modal} onClick={e => e.stopPropagation()} style={{ maxWidth: '850px', background: '#fff', color: '#111', padding: '0' }}>
+              
+              {/* Toolbar */}
+              <div style={{ background: '#1e293b', padding: '12px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTopLeftRadius: '12px', borderTopRightRadius: '12px' }}>
+                <h3 style={{ margin: 0, color: '#fff', fontSize: '16px' }}>PO Preview - {previewPO.po_number}</h3>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  {previewPO.status !== 'Paid' && <button onClick={() => { setPreviewPO(null); openModal(previewPO); }} style={{ background: '#6366f1', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>Edit PO</button>}
+                  <button onClick={() => handlePrint(previewPO)} style={{ background: '#10b981', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>Print / PDF</button>
+                  <button onClick={() => setPreviewPO(null)} style={{ background: 'transparent', color: '#94a3b8', border: '1px solid #475569', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer' }}>Close</button>
+                </div>
+              </div>
+
+              {/* Document Body */}
+              <div style={{ padding: '40px', maxHeight: '75vh', overflowY: 'auto' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '40px' }}>
+                  <div style={{ color: '#444', fontSize: '14px' }}>
+                    <h1 style={{ margin: '0 0 5px 0', fontSize: '28px', color: '#111' }}>PURCHASE ORDER</h1>
+                    <strong style={{ color: '#000' }}>{companySettings?.companyName || 'Company Name'}</strong><br/>
+                    {companySettings?.address || 'Company Address'}<br/>
+                    Registration: {companySettings?.registrationNumber || 'N/A'}
+                  </div>
+                  <div style={{ textAlign: 'right', fontSize: '14px', color: '#333' }}>
+                    <span style={{ display: 'inline-block', padding: '4px 8px', borderRadius: '4px', background: '#eee', fontWeight: 'bold', marginBottom: '10px' }}>{previewPO.status}</span>
+                    <p style={{ margin: '4px 0' }}><strong>PO Number:</strong> {previewPO.po_number}</p>
+                    <p style={{ margin: '4px 0' }}><strong>Date:</strong> {previewPO.order_date}</p>
+                    <p style={{ margin: '4px 0' }}><strong>Expected Delivery:</strong> {previewPO.expected_delivery || 'N/A'}</p>
+                    <p style={{ margin: '4px 0' }}><strong>Vendor:</strong> {v?.name || 'N/A'}</p>
+                    <p style={{ margin: '4px 0' }}><strong>Project:</strong> {p?.name || 'N/A'}</p>
+                  </div>
+                </div>
+
+                <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '30px', fontSize: '14px' }}>
+                  <thead>
+                    <tr>
+                      <th style={{ background: '#f8f9fa', borderBottom: '2px solid #ddd', padding: '12px 8px', textAlign: 'left' }}>Description</th>
+                      <th style={{ background: '#f8f9fa', borderBottom: '2px solid #ddd', padding: '12px 8px', textAlign: 'right' }}>Qty</th>
+                      <th style={{ background: '#f8f9fa', borderBottom: '2px solid #ddd', padding: '12px 8px', textAlign: 'right' }}>Unit Price (OMR)</th>
+                      <th style={{ background: '#f8f9fa', borderBottom: '2px solid #ddd', padding: '12px 8px', textAlign: 'right' }}>Amount (OMR)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(previewPO.line_items || []).map((item, idx) => (
+                      <tr key={idx}>
+                        <td style={{ padding: '12px 8px', borderBottom: '1px solid #ddd' }}>{item.description}</td>
+                        <td style={{ padding: '12px 8px', borderBottom: '1px solid #ddd', textAlign: 'right' }}>{item.quantity}</td>
+                        <td style={{ padding: '12px 8px', borderBottom: '1px solid #ddd', textAlign: 'right' }}>{Number(item.unit_price).toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                        <td style={{ padding: '12px 8px', borderBottom: '1px solid #ddd', textAlign: 'right' }}>{(Number(item.quantity) * Number(item.unit_price)).toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+
+                <div style={{ width: '300px', float: 'right', marginTop: '20px', fontSize: '14px' }}>
+                  <table style={{ width: '100%' }}>
+                    <tbody>
+                      <tr>
+                        <th style={{ padding: '8px', textAlign: 'left', borderBottom: '1px solid #eee' }}>Subtotal</th>
+                        <td style={{ padding: '8px', textAlign: 'right', borderBottom: '1px solid #eee' }}>{sub.toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                      </tr>
+                      {previewPO.discount_amount ? <tr><th style={{ padding: '8px', textAlign: 'left', borderBottom: '1px solid #eee' }}>Discount</th><td style={{ padding: '8px', textAlign: 'right', borderBottom: '1px solid #eee' }}>- {Number(previewPO.discount_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td></tr> : null}
+                      {previewPO.freight_amount ? <tr><th style={{ padding: '8px', textAlign: 'left', borderBottom: '1px solid #eee' }}>Freight</th><td style={{ padding: '8px', textAlign: 'right', borderBottom: '1px solid #eee' }}>{Number(previewPO.freight_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td></tr> : null}
+                      {previewPO.tax_amount ? <tr><th style={{ padding: '8px', textAlign: 'left', borderBottom: '1px solid #eee' }}>Tax</th><td style={{ padding: '8px', textAlign: 'right', borderBottom: '1px solid #eee' }}>{Number(previewPO.tax_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td></tr> : null}
+                      <tr>
+                        <th style={{ padding: '8px', textAlign: 'left', fontSize: '18px', borderTop: '2px solid #333' }}>Total (OMR)</th>
+                        <td style={{ padding: '8px', textAlign: 'right', fontSize: '18px', borderTop: '2px solid #333', fontWeight: 'bold', color: '#10b981' }}>{Number(previewPO.total_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div style={{ clear: 'both' }}></div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
