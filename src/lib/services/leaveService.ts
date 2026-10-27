@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase/client';
+import { getApprovalWorkflows } from './approvalService';
 
 export interface LeaveRequest {
   id?: string;
@@ -10,14 +11,15 @@ export interface LeaveRequest {
   reason?: string;
   approved_by?: string | null;
   created_at?: string;
+  current_approval_step?: number;
   // Joined field from employees table
-  employees?: { name: string; role: string; department: string } | null;
+  employees?: { name: string; role: string; department: string; manager_id?: string | null } | null;
 }
 
 export async function getLeaveRequests(): Promise<LeaveRequest[]> {
   const { data, error } = await supabase
     .from('leave_requests')
-    .select('*, employees:employees!leave_requests_employee_id_fkey(name, role, department)')
+    .select('*, employees:employees!leave_requests_employee_id_fkey(name, role, department, manager_id)')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -30,7 +32,7 @@ export async function getLeaveRequests(): Promise<LeaveRequest[]> {
 export async function createLeaveRequest(leaveData: Partial<LeaveRequest>): Promise<LeaveRequest> {
   const { data, error } = await supabase
     .from('leave_requests')
-    .insert([leaveData])
+    .insert([{ ...leaveData, current_approval_step: 1 }])
     .select()
     .single();
 
@@ -41,10 +43,22 @@ export async function createLeaveRequest(leaveData: Partial<LeaveRequest>): Prom
   return data;
 }
 
-export async function updateLeaveStatus(id: string, status: 'Approved' | 'Rejected'): Promise<void> {
+export async function updateLeaveStatus(id: string, status: 'Approved' | 'Rejected', currentStep: number = 1): Promise<void> {
+  // If rejected, it's final. If Approved, check if it's the final step.
+  let newStatus = status;
+  let nextStep = currentStep;
+
+  if (status === 'Approved') {
+    const workflows = await getApprovalWorkflows('LEAVE');
+    if (workflows.length > 0 && currentStep < workflows.length) {
+      newStatus = 'Pending';
+      nextStep = currentStep + 1;
+    }
+  }
+
   const { error } = await supabase
     .from('leave_requests')
-    .update({ status })
+    .update({ status: newStatus, current_approval_step: nextStep })
     .eq('id', id);
 
   if (error) {

@@ -7,18 +7,26 @@ import { Table } from '@/components/Table';
 import { getLeaveRequests, updateLeaveStatus, deleteLeaveRequest, LeaveRequest } from '@/lib/services/leaveService';
 import { deductLeaveBalance } from '@/lib/services/leaveBalancesService';
 import { exportToCSV } from '@/lib/utils/csvExport';
+import { useAuth } from '@/lib/context/AuthContext';
+import { getApprovalWorkflows, ApprovalWorkflowStep, canUserApprove } from '@/lib/services/approvalService';
 import styles from '../employees/page.module.css';
 import pageStyles from './leave.module.css';
 
 export default function LeavePage() {
+  const { user } = useAuth();
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
+  const [workflows, setWorkflows] = useState<ApprovalWorkflowStep[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const fetchRequests = async () => {
     try {
-      const data = await getLeaveRequests();
+      const [data, wfData] = await Promise.all([
+        getLeaveRequests(),
+        getApprovalWorkflows('LEAVE')
+      ]);
       setRequests(data);
+      setWorkflows(wfData);
     } catch {
       setError('Failed to load leave requests.');
     } finally {
@@ -59,11 +67,13 @@ export default function LeavePage() {
     }
   };
 
-  const handleStatusUpdate = async (id: string, status: 'Approved' | 'Rejected') => {
+  const handleStatusUpdate = async (id: string, status: 'Approved' | 'Rejected', currentStep: number = 1) => {
     try {
       if (status === 'Approved') {
         const req = requests.find(r => r.id === id);
-        if (req && req.employee_id && req.start_date && req.end_date) {
+        // Only deduct balance if this is the final step
+        const isFinalStep = workflows.length === 0 || currentStep >= workflows.length;
+        if (isFinalStep && req && req.employee_id && req.start_date && req.end_date) {
           const s = new Date(req.start_date);
           const e = new Date(req.end_date);
           const diffDays = Math.ceil((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24)) + 1;
@@ -72,7 +82,7 @@ export default function LeavePage() {
           await deductLeaveBalance(req.employee_id, req.leave_type, days, year);
         }
       }
-      await updateLeaveStatus(id, status);
+      await updateLeaveStatus(id, status, currentStep);
       await fetchRequests();
     } catch {
       alert('Failed to update leave status.');
@@ -113,45 +123,72 @@ export default function LeavePage() {
     {
       header: 'Status',
       accessor: 'status',
-      render: (value: string) => (
-        <span className={`${styles.statusBadge} ${
-          value === 'Approved' ? styles.statusActive :
-          value === 'Rejected' ? styles.statusInactive :
-          styles.statusLeave
-        }`}>
-          {value}
-        </span>
-      ),
+      render: (value: string, row: LeaveRequest) => {
+        const stepNum = row.current_approval_step || 1;
+        const totalSteps = workflows.length;
+        const showStepBadge = value === 'Pending' && totalSteps > 1;
+
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <span className={`${styles.statusBadge} ${
+              value === 'Approved' ? styles.statusActive :
+              value === 'Rejected' ? styles.statusInactive :
+              styles.statusLeave
+            }`}>
+              {value}
+            </span>
+            {showStepBadge && (
+              <span style={{ fontSize: '0.7rem', color: '#93c5fd', fontWeight: 500 }}>
+                Step {stepNum} of {totalSteps}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       header: 'Actions',
       accessor: 'id',
-      render: (id: string, row: LeaveRequest) => (
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          {row.status === 'Pending' && (
-            <>
-              <button
-                onClick={() => handleStatusUpdate(id, 'Approved')}
-                style={{ background: 'rgba(16,185,129,0.15)', color: '#10b981', border: '1px solid rgba(16,185,129,0.3)', padding: '4px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '0.8rem', transition: 'all 0.2s' }}
-              >
-                ✓ Approve
-              </button>
-              <button
-                onClick={() => handleStatusUpdate(id, 'Rejected')}
-                style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', padding: '4px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '0.8rem', transition: 'all 0.2s' }}
-              >
-                ✕ Reject
-              </button>
-            </>
-          )}
-          <button
-            onClick={() => handleDelete(id)}
-            style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', padding: '4px 10px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '0.8rem', transition: 'all 0.2s' }}
-          >
-            Delete
-          </button>
-        </div>
-      ),
+      render: (id: string, row: LeaveRequest) => {
+        const stepNum = row.current_approval_step || 1;
+        const currentWorkflowStep = workflows.find(w => w.step_order === stepNum) || workflows[0];
+        const userAllowed = canUserApprove(user, currentWorkflowStep, {
+          employee_id: row.employee_id,
+          manager_id: row.employees?.manager_id
+        });
+
+        return (
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            {row.status === 'Pending' && userAllowed && (
+              <>
+                <button
+                  onClick={() => handleStatusUpdate(id, 'Approved', stepNum)}
+                  style={{ background: 'rgba(16,185,129,0.15)', color: '#10b981', border: '1px solid rgba(16,185,129,0.3)', padding: '4px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '0.8rem', transition: 'all 0.2s' }}
+                >
+                  ✓ Approve
+                </button>
+                <button
+                  onClick={() => handleStatusUpdate(id, 'Rejected', stepNum)}
+                  style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', padding: '4px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '0.8rem', transition: 'all 0.2s' }}
+                >
+                  ✕ Reject
+                </button>
+              </>
+            )}
+            {row.status === 'Pending' && !userAllowed && (
+              <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', fontStyle: 'italic' }}>
+                Pending Approver
+              </span>
+            )}
+            <button
+              onClick={() => handleDelete(id)}
+              style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', padding: '4px 10px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '0.8rem', transition: 'all 0.2s' }}
+            >
+              Delete
+            </button>
+          </div>
+        );
+      },
     },
   ];
 

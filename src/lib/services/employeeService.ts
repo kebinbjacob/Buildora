@@ -13,6 +13,7 @@ export interface Employee {
   joining_date?: string;
   salary?: number;
   avatar_url?: string;
+  manager_id?: string | null;
   created_at?: string;
   updated_at?: string;
 }

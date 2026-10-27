@@ -125,6 +125,7 @@ const navGroups = [
           { name: "Company Profile", href: "/settings" },
           { name: "Preferences", href: "/settings/preferences" },
           { name: "Hierarchy Mgmt", href: "/settings/hierarchy", superAdminOnly: true },
+            { name: "Approval Workflows", href: "/settings/approvals", superAdminOnly: true },
         ]
       },
     ]

@@ -28,7 +28,7 @@ export default function EmployeesPage() {
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const [form, setForm] = useState({ name: '', email: '', phone: '', role: '', department: '', status: 'Active', employee_id: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', role: '', department: '', status: 'Active', employee_id: '', manager_id: '' });
 
   const load = async () => {
     setLoading(true);
@@ -67,11 +67,12 @@ export default function EmployeesPage() {
         role: emp.role || '',
         department: emp.department || '',
         status: emp.status || 'Active',
-        employee_id: emp.employee_id || ''
+        employee_id: emp.employee_id || '',
+        manager_id: emp.manager_id || ''
       });
     } else {
       setEditingId(null);
-      setForm({ name: '', email: '', phone: '', role: '', department: '', status: 'Active', employee_id: '' });
+      setForm({ name: '', email: '', phone: '', role: '', department: '', status: 'Active', employee_id: '', manager_id: '' });
     }
     setShowModal(true);
   };
@@ -213,8 +214,21 @@ export default function EmployeesPage() {
                 <div className={styles.fg}><label className={styles.fl}>Email</label><input type="email" value={form.email} onChange={e => setForm(f => ({...f, email: e.target.value}))} className={styles.fi} /></div>
                 <div className={styles.fg}><label className={styles.fl}>Phone</label><input value={form.phone} onChange={e => setForm(f => ({...f, phone: e.target.value}))} className={styles.fi} /></div>
               </div>
-              {editingId && (
-                <div className={styles.formGrid}>
+              <div className={styles.formGrid}>
+                <div className={styles.fg}>
+                  <label className={styles.fl}>Reporting Manager</label>
+                  <select value={form.manager_id} onChange={e => setForm(f => ({...f, manager_id: e.target.value}))} className={styles.fi}>
+                    <option value="">No Direct Manager (Follows Role Hierarchy)</option>
+                    {(employees || [])
+                      .filter(e => !editingId || (e.id !== editingId && e.employee_id !== editingId))
+                      .map(e => (
+                        <option key={e.id || e.employee_id} value={e.id || e.employee_id}>
+                          {e.name} ({e.role || 'Employee'})
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                {editingId && (
                   <div className={styles.fg}><label className={styles.fl}>Status</label>
                     <select value={form.status} onChange={e => setForm(f => ({...f, status: e.target.value}))} className={styles.fi}>
                       <option value="Active">Active</option>
@@ -222,8 +236,8 @@ export default function EmployeesPage() {
                       <option value="Terminated">Terminated</option>
                     </select>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
               <div className={styles.modalFooter}>
                 <button type="submit" disabled={saving} className={styles.submitBtn}>{saving ? 'Saving...' : (editingId ? 'Save Changes' : 'Save Employee')}</button>
               </div>
