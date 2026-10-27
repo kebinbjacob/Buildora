@@ -45,7 +45,7 @@ export async function createLeaveRequest(leaveData: Partial<LeaveRequest>): Prom
 
 export async function updateLeaveStatus(id: string, status: 'Approved' | 'Rejected', currentStep: number = 1): Promise<void> {
   // If rejected, it's final. If Approved, check if it's the final step.
-  let newStatus = status;
+  let newStatus: string = status;
   let nextStep = currentStep;
 
   if (status === 'Approved') {
