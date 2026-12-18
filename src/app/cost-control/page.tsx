@@ -6,6 +6,7 @@ import { Table } from '@/components/Table';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { getCostVsBudgetReport } from '@/lib/services/costControlService';
+import { formatINR } from '@/lib/utils/currency';
 import styles from '../employees/page.module.css';
 
 interface ProjectOption {
@@ -44,6 +45,14 @@ export default function CostControlPage() {
     { header: 'Variance (INR)', accessor: 'variance_amount' },
   ];
 
+  const displayRows = rows.map((r) => ({
+    ...r,
+    budget_amount: formatINR(r.budget_amount as number | null),
+    committed_amount: formatINR(r.committed_amount as number | null),
+    actual_amount: formatINR(r.actual_amount as number | null),
+    variance_amount: formatINR(r.variance_amount as number | null),
+  }));
+
   return (
     <div className={styles.container}>
       <header className={styles.header}>
@@ -63,7 +72,7 @@ export default function CostControlPage() {
       </header>
 
       <Card title="Cost Control Summary">
-        <Table columns={cols} data={rows} />
+        <Table columns={cols} data={displayRows} />
       </Card>
     </div>
   );

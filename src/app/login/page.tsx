@@ -31,7 +31,7 @@ export default function LoginPage() {
       <div className={styles.loginCard}>
         <div className={styles.logoContainer}>
           <div className={styles.logoIcon}></div>
-          <h1 className={styles.title}>SanDune ERP</h1>
+          <h1 className={styles.title}>Buildora ERP</h1>
           <p className={styles.subtitle}>Sign in to your account</p>
         </div>
 

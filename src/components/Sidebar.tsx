@@ -86,6 +86,9 @@ const navGroups = [
       },
       { name: "BOQ", href: "/boq", icon: "📐" },
       { name: "Cost vs Budget", href: "/cost-control", icon: "📈" },
+      { name: "Subcontracts", href: "/subcontracts", icon: "📑" },
+      { name: "Client Billing", href: "/billing", icon: "🧾" },
+      { name: "Planning & NCR", href: "/planning", icon: "🗓️" },
       { name: "Daily Reports", href: "/reports/site", icon: "📝" },
       { name: "Safety", href: "/safety", icon: "🛡️" },
     ]

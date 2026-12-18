@@ -111,7 +111,7 @@ export default function PayrollPage() {
     }
   };
 
-  const fmt = (n: number) => `OMR ${n.toLocaleString('en-OM', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+  const fmt = (n: number) => `₹ ${n.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
   const totalGross = summaries.reduce((a, s) => a + s.salary, 0);
   const totalNet = summaries.reduce((a, s) => a + s.net_salary, 0);
@@ -563,7 +563,7 @@ export default function PayrollPage() {
                           {fmt(run.gross_salary)}
                         </td>
                         <td className={styles.deductionCell} style={{ textAlign: 'right' }}>
-                          {totalDed > 0 ? `-${fmt(totalDed)}` : 'OMR 0'}
+                          {totalDed > 0 ? `-${fmt(totalDed)}` : '₹ 0'}
                         </td>
                         <td style={{ textAlign: 'right' }}>
                           <span className={styles.netSalary}>{fmt(run.net_salary)}</span>

@@ -39,9 +39,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (saved) return JSON.parse(saved);
       } catch (e) {}
     }
-    if (process.env.NODE_ENV !== 'production') {
-      return devAdmin;
-    }
     return null;
   });
   const [loading, setLoading] = useState(false);
@@ -57,9 +54,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch (e) {
         localStorage.removeItem('sandune_auth_user');
       }
-    } else if (process.env.NODE_ENV !== 'production') {
-      setUser(devAdmin);
-      localStorage.setItem('sandune_auth_user', JSON.stringify(devAdmin));
     }
     setLoading(false);
   }, []);
