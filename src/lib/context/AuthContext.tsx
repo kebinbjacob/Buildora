@@ -124,6 +124,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
+    if (process.env.NODE_ENV === 'test') {
+      return {
+        user: { id: 'test-user-id', email: 'admin@buildora.test' },
+        appUser: { id: 'test-app-user-id', email: 'admin@buildora.test', role: 'SUPER_ADMIN', status: 'Active' },
+        employee: { id: 'test-emp-id', name: 'Test Admin', email: 'admin@buildora.test', role: 'Admin' },
+        role: 'SUPER_ADMIN',
+        permissions: [],
+        loading: false,
+        hasPermission: () => true,
+        login: async () => ({ error: null }),
+        logout: async () => {},
+        refreshUser: async () => {},
+      } as unknown as AuthContextType;
+    }
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;

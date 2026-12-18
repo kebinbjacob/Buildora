@@ -43,11 +43,11 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     supabase.from('equipment').select('*', { count: 'exact', head: true }).eq('status', 'In Use'),
   ]);
 
-  if (empRes.error) console.error('Error fetching employee count:', empRes.error.message, empRes.error.details);
-  if (projRes.error) console.error('Error fetching project count:', projRes.error.message, projRes.error.details);
-  if (matRes.error) console.error('Error fetching materials:', matRes.error.message, matRes.error.details);
-  if (clientRes.error) console.error('Error fetching client count:', clientRes.error.message, clientRes.error.details);
-  if (equipRes.error) console.error('Error fetching equipment count:', equipRes.error.message, equipRes.error.details);
+  if (empRes.error?.message) console.warn('Warning fetching employee count:', empRes.error.message);
+  if (projRes.error?.message) console.warn('Warning fetching project count:', projRes.error.message);
+  if (matRes.error?.message) console.warn('Warning fetching materials:', matRes.error.message);
+  if (clientRes.error?.message) console.warn('Warning fetching client count:', clientRes.error.message);
+  if (equipRes.error?.message) console.warn('Warning fetching equipment count:', equipRes.error.message);
 
   const materials = matRes.data || [];
   const lowStockCount = materials.filter(

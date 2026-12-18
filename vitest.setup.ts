@@ -31,3 +31,19 @@ vi.mock('@/lib/supabase/client', () => {
     },
   };
 });
+
+// Default mock for AuthContext so page tests render without wrapping in AuthProvider
+vi.mock('@/lib/context/AuthContext', () => ({
+  useAuth: () => ({
+    user: { id: 'test-user-id', email: 'admin@buildora.test' },
+    appUser: { id: 'test-app-user-id', email: 'admin@buildora.test', role: 'SUPER_ADMIN', status: 'Active' },
+    employee: { id: 'test-emp-id', name: 'Test Admin', email: 'admin@buildora.test', role: 'Admin' },
+    role: 'SUPER_ADMIN',
+    permissions: [],
+    loading: false,
+    hasPermission: () => true,
+    signOut: vi.fn(),
+    refreshAuth: vi.fn(),
+  }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => children,
+}));

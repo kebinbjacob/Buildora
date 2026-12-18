@@ -48,7 +48,7 @@ export function Navbar({ onMenuClick }: { onMenuClick?: () => void }) {
         </button>
         
         <Link href="/profile" className={styles.profile} style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className={styles.avatar} style={{ overflow: 'hidden' }}>
+          <div className={styles.avatar} style={{ overflow: 'hidden' }} suppressHydrationWarning>
             {avatarUrl ? (
               <img src={avatarUrl} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             ) : (

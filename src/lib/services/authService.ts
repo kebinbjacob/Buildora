@@ -25,6 +25,7 @@ export async function loginWithEmail(email: string, password?: string): Promise<
     .single();
 
   if (error || !data) {
+    console.error('app_users lookup failed:', error);
     await supabase.auth.signOut();
     throw new Error('User profile not found or access denied by RLS. Please check your email.');
   }

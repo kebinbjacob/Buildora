@@ -26,7 +26,7 @@ vi.mock('@/lib/context/AuthContext', () => ({
 describe('Sidebar Component', () => {
   it('renders logo text', () => {
     render(<Sidebar />);
-    expect(screen.getByText('SanDune ERP')).toBeInTheDocument();
+    expect(screen.getByText('Buildora ERP')).toBeInTheDocument();
   });
 
   it('renders groups', () => {

@@ -5,6 +5,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { message, history, currentRoute, userRole, userName, userEmail, useGemini } = body;
+    const authHeader = req.headers.get('authorization') || undefined;
 
     if (!message || typeof message !== 'string') {
       return NextResponse.json({ error: 'Message query is required' }, { status: 400 });

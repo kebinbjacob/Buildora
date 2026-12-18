@@ -84,6 +84,8 @@ const navGroups = [
           { name: "Kanban Board", href: "/tasks/board" },
         ]
       },
+      { name: "BOQ", href: "/boq", icon: "📐" },
+      { name: "Cost vs Budget", href: "/cost-control", icon: "📈" },
       { name: "Daily Reports", href: "/reports/site", icon: "📝" },
       { name: "Safety", href: "/safety", icon: "🛡️" },
     ]
@@ -175,7 +177,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       <aside className={`${styles.sidebar} ${isOpen ? styles.open : ''} glass`}>
         <div className={styles.logo}>
           <div className={styles.logoIcon} />
-          <h2>SanDune ERP</h2>
+          <h2>Buildora ERP</h2>
         </div>
       
         <div className={styles.navScrollArea}>
