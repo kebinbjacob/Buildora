@@ -217,7 +217,7 @@ export default function KanbanBoard() {
                         </div>
                         {task.due_date && (
                           <span className={styles.dueDate}>
-                            📅 {new Date(task.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                            📅 {new Date(task.due_date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
                           </span>
                         )}
                       </div>

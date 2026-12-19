@@ -174,8 +174,8 @@ export async function summarizeParticularEntity(
 
     if (projects && projects.length > 0) {
       const p = projects[0];
-      const budgetFormatted = p.budget ? `$${Number(p.budget).toLocaleString()}` : 'Not specified';
-      const spentFormatted = p.spent ? `$${Number(p.spent).toLocaleString()}` : '$0';
+      const budgetFormatted = p.budget ? `₹${Number(p.budget).toLocaleString('en-IN')}` : 'Not specified';
+      const spentFormatted = p.spent ? `₹${Number(p.spent).toLocaleString('en-IN')}` : '₹0';
       const progress = p.progress !== undefined ? `${p.progress}%` : 'In Progress';
 
       return {

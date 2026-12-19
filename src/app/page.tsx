@@ -133,7 +133,7 @@ export default function Home() {
 
           <Card title="Revenue Growth" className={styles.chartCard}>
             <div className={styles.metricValue} style={{ fontSize: '1.5rem', marginTop: '0' }}>
-              $184,500
+              ₹1,84,500
             </div>
             <div className={`${styles.metricChange} ${styles.positive}`}>+14% vs last month</div>
             <RevenueAreaChart />

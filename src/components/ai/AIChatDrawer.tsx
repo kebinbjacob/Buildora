@@ -235,7 +235,7 @@ export function AIChatDrawer({ isOpen, onClose }: AIChatDrawerProps) {
                         {msg.actionCard.approvalsData.expenses.slice(0, 2).map(ex => (
                           <div key={ex.id} className={styles.cardListItem}>
                             <div>
-                              <strong>{ex.employeeName}</strong>: ${ex.amount.toLocaleString()} ({ex.category})
+                              <strong>{ex.employeeName}</strong>: ₹{ex.amount.toLocaleString('en-IN')} ({ex.category})
                               <div style={{ color: '#94a3b8', fontSize: '11px' }}>{ex.description}</div>
                             </div>
                             <span className={`${styles.itemBadge} ${styles.badgePending}`}>Pending</span>

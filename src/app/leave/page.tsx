@@ -51,7 +51,7 @@ export default function LeavePage() {
         diffDays,
         r.reason || '',
         r.status,
-        r.created_at ? new Date(r.created_at).toLocaleDateString('en-OM') : ''
+        r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN') : ''
       ];
     });
     exportToCSV(`Leave_Requests_${new Date().toISOString().slice(0, 10)}`, headers, rows);
@@ -94,7 +94,7 @@ export default function LeavePage() {
     const s = new Date(start);
     const e = new Date(end);
     const days = Math.ceil((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-    const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const fmt = (d: string) => new Date(d).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
     return `${days} day${days > 1 ? 's' : ''} (${fmt(start)} – ${fmt(end)})`;
   };
 

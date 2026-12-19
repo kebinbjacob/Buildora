@@ -243,8 +243,8 @@ export default function ProcurementPage() {
               <tr>
                 <th>Description</th>
                 <th class="num">Qty</th>
-                <th class="num">Unit Price (OMR)</th>
-                <th class="num">Amount (OMR)</th>
+                <th class="num">Unit Price (INR)</th>
+                <th class="num">Amount (INR)</th>
               </tr>
             </thead>
             <tbody>
@@ -252,8 +252,8 @@ export default function ProcurementPage() {
                 <tr>
                   <td>${item.description}</td>
                   <td class="num">${item.quantity}</td>
-                  <td class="num">${Number(item.unit_price).toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
-                  <td class="num">${(Number(item.quantity) * Number(item.unit_price)).toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                  <td class="num">${Number(item.unit_price).toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
+                  <td class="num">${(Number(item.quantity) * Number(item.unit_price)).toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
                 </tr>
               `).join('')}
             </tbody>
@@ -263,14 +263,14 @@ export default function ProcurementPage() {
             <table>
               <tr>
                 <th>Subtotal</th>
-                <td class="num">${sub.toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                <td class="num">${sub.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
               </tr>
-              ${po.discount_amount ? `<tr><th>Discount</th><td class="num">- ${Number(po.discount_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td></tr>` : ''}
-              ${po.freight_amount ? `<tr><th>Freight</th><td class="num">${Number(po.freight_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td></tr>` : ''}
-              ${po.tax_amount ? `<tr><th>Tax</th><td class="num">${Number(po.tax_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td></tr>` : ''}
+              ${po.discount_amount ? `<tr><th>Discount</th><td class="num">- ${Number(po.discount_amount).toLocaleString('en-IN', {minimumFractionDigits:2})}</td></tr>` : ''}
+              ${po.freight_amount ? `<tr><th>Freight</th><td class="num">${Number(po.freight_amount).toLocaleString('en-IN', {minimumFractionDigits:2})}</td></tr>` : ''}
+              ${po.tax_amount ? `<tr><th>Tax</th><td class="num">${Number(po.tax_amount).toLocaleString('en-IN', {minimumFractionDigits:2})}</td></tr>` : ''}
               <tr>
-                <th>Total (OMR)</th>
-                <td class="num">${Number(po.total_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                <th>Total (INR)</th>
+                <td class="num">${Number(po.total_amount).toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
               </tr>
             </table>
           </div>
@@ -353,7 +353,7 @@ export default function ProcurementPage() {
                       {po.expected_delivery || '--'}
                       {isOverdue && <span style={{ color: '#ef4444', marginLeft: '6px', fontSize: '11px', fontWeight: 'bold' }}>(Overdue)</span>}
                     </td>
-                    <td className={styles.boldCell}>OMR {po.total_amount?.toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                    <td className={styles.boldCell}>INR {po.total_amount?.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
                     <td><span className={styles.categoryBadge} style={{ background: sColor.bg, color: sColor.color }}>{po.status}</span></td>
                     <td>
                       <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
@@ -458,7 +458,7 @@ export default function ProcurementPage() {
                       style={{ padding: '6px 8px' }}
                     />
                     <span style={{ fontSize: '0.85rem', color: '#10b981', fontWeight: 600 }}>
-                      OMR {((Number(item.quantity) || 0) * (Number(item.unit_price) || 0)).toLocaleString('en-OM', {minimumFractionDigits:2})}
+                      INR {((Number(item.quantity) || 0) * (Number(item.unit_price) || 0)).toLocaleString('en-IN', {minimumFractionDigits:2})}
                     </span>
                     <button
                       type="button"
@@ -476,7 +476,7 @@ export default function ProcurementPage() {
                 <div style={{ width: '250px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                     <span style={{ color: '#94a3b8', fontSize: '14px' }}>Subtotal:</span>
-                    <span style={{ color: '#f8fafc', fontWeight: 600 }}>{subtotal.toLocaleString('en-OM', {minimumFractionDigits:2})}</span>
+                    <span style={{ color: '#f8fafc', fontWeight: 600 }}>{subtotal.toLocaleString('en-IN', {minimumFractionDigits:2})}</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', alignItems: 'center' }}>
                     <span style={{ color: '#94a3b8', fontSize: '14px' }}>Discount:</span>
@@ -491,8 +491,8 @@ export default function ProcurementPage() {
                     <input type="number" min="0" step="0.01" value={form.tax_amount} onChange={e => setForm(f => ({...f, tax_amount: Number(e.target.value)}))} className={styles.fi} style={{ width: '100px', padding: '4px', textAlign: 'right' }} />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '12px' }}>
-                    <span style={{ color: '#cbd5e1', fontWeight: 'bold' }}>Total (OMR):</span>
-                    <span style={{ color: '#10b981', fontWeight: 'bold', fontSize: '18px' }}>{computedTotal.toLocaleString('en-OM', {minimumFractionDigits:2})}</span>
+                    <span style={{ color: '#cbd5e1', fontWeight: 'bold' }}>Total (INR):</span>
+                    <span style={{ color: '#10b981', fontWeight: 'bold', fontSize: '18px' }}>{computedTotal.toLocaleString('en-IN', {minimumFractionDigits:2})}</span>
                   </div>
                 </div>
               </div>
@@ -548,8 +548,8 @@ export default function ProcurementPage() {
                     <tr>
                       <th style={{ background: '#f8f9fa', borderBottom: '2px solid #ddd', padding: '12px 8px', textAlign: 'left' }}>Description</th>
                       <th style={{ background: '#f8f9fa', borderBottom: '2px solid #ddd', padding: '12px 8px', textAlign: 'right' }}>Qty</th>
-                      <th style={{ background: '#f8f9fa', borderBottom: '2px solid #ddd', padding: '12px 8px', textAlign: 'right' }}>Unit Price (OMR)</th>
-                      <th style={{ background: '#f8f9fa', borderBottom: '2px solid #ddd', padding: '12px 8px', textAlign: 'right' }}>Amount (OMR)</th>
+                      <th style={{ background: '#f8f9fa', borderBottom: '2px solid #ddd', padding: '12px 8px', textAlign: 'right' }}>Unit Price (INR)</th>
+                      <th style={{ background: '#f8f9fa', borderBottom: '2px solid #ddd', padding: '12px 8px', textAlign: 'right' }}>Amount (INR)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -557,8 +557,8 @@ export default function ProcurementPage() {
                       <tr key={idx}>
                         <td style={{ padding: '12px 8px', borderBottom: '1px solid #ddd' }}>{item.description}</td>
                         <td style={{ padding: '12px 8px', borderBottom: '1px solid #ddd', textAlign: 'right' }}>{item.quantity}</td>
-                        <td style={{ padding: '12px 8px', borderBottom: '1px solid #ddd', textAlign: 'right' }}>{Number(item.unit_price).toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
-                        <td style={{ padding: '12px 8px', borderBottom: '1px solid #ddd', textAlign: 'right' }}>{(Number(item.quantity) * Number(item.unit_price)).toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                        <td style={{ padding: '12px 8px', borderBottom: '1px solid #ddd', textAlign: 'right' }}>{Number(item.unit_price).toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
+                        <td style={{ padding: '12px 8px', borderBottom: '1px solid #ddd', textAlign: 'right' }}>{(Number(item.quantity) * Number(item.unit_price)).toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -569,14 +569,14 @@ export default function ProcurementPage() {
                     <tbody>
                       <tr>
                         <th style={{ padding: '8px', textAlign: 'left', borderBottom: '1px solid #eee' }}>Subtotal</th>
-                        <td style={{ padding: '8px', textAlign: 'right', borderBottom: '1px solid #eee' }}>{sub.toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                        <td style={{ padding: '8px', textAlign: 'right', borderBottom: '1px solid #eee' }}>{sub.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
                       </tr>
-                      {previewPO.discount_amount ? <tr><th style={{ padding: '8px', textAlign: 'left', borderBottom: '1px solid #eee' }}>Discount</th><td style={{ padding: '8px', textAlign: 'right', borderBottom: '1px solid #eee' }}>- {Number(previewPO.discount_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td></tr> : null}
-                      {previewPO.freight_amount ? <tr><th style={{ padding: '8px', textAlign: 'left', borderBottom: '1px solid #eee' }}>Freight</th><td style={{ padding: '8px', textAlign: 'right', borderBottom: '1px solid #eee' }}>{Number(previewPO.freight_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td></tr> : null}
-                      {previewPO.tax_amount ? <tr><th style={{ padding: '8px', textAlign: 'left', borderBottom: '1px solid #eee' }}>Tax</th><td style={{ padding: '8px', textAlign: 'right', borderBottom: '1px solid #eee' }}>{Number(previewPO.tax_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td></tr> : null}
+                      {previewPO.discount_amount ? <tr><th style={{ padding: '8px', textAlign: 'left', borderBottom: '1px solid #eee' }}>Discount</th><td style={{ padding: '8px', textAlign: 'right', borderBottom: '1px solid #eee' }}>- {Number(previewPO.discount_amount).toLocaleString('en-IN', {minimumFractionDigits:2})}</td></tr> : null}
+                      {previewPO.freight_amount ? <tr><th style={{ padding: '8px', textAlign: 'left', borderBottom: '1px solid #eee' }}>Freight</th><td style={{ padding: '8px', textAlign: 'right', borderBottom: '1px solid #eee' }}>{Number(previewPO.freight_amount).toLocaleString('en-IN', {minimumFractionDigits:2})}</td></tr> : null}
+                      {previewPO.tax_amount ? <tr><th style={{ padding: '8px', textAlign: 'left', borderBottom: '1px solid #eee' }}>Tax</th><td style={{ padding: '8px', textAlign: 'right', borderBottom: '1px solid #eee' }}>{Number(previewPO.tax_amount).toLocaleString('en-IN', {minimumFractionDigits:2})}</td></tr> : null}
                       <tr>
-                        <th style={{ padding: '8px', textAlign: 'left', fontSize: '18px', borderTop: '2px solid #333' }}>Total (OMR)</th>
-                        <td style={{ padding: '8px', textAlign: 'right', fontSize: '18px', borderTop: '2px solid #333', fontWeight: 'bold', color: '#10b981' }}>{Number(previewPO.total_amount).toLocaleString('en-OM', {minimumFractionDigits:2})}</td>
+                        <th style={{ padding: '8px', textAlign: 'left', fontSize: '18px', borderTop: '2px solid #333' }}>Total (INR)</th>
+                        <td style={{ padding: '8px', textAlign: 'right', fontSize: '18px', borderTop: '2px solid #333', fontWeight: 'bold', color: '#10b981' }}>{Number(previewPO.total_amount).toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
                       </tr>
                     </tbody>
                   </table>

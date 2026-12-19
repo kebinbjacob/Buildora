@@ -102,7 +102,7 @@ export async function getRecentActivities(): Promise<RecentActivityItem[]> {
       type: 'expense',
       icon: '💰',
       title: `${e.employees?.name || 'Finance'} submitted expense "${e.title}"`,
-      description: `Amount: OMR ${Number(e.amount || 0).toLocaleString()} (${e.projects?.name || 'General'})`,
+      description: `Amount: ₹${Number(e.amount || 0).toLocaleString('en-IN')} (${e.projects?.name || 'General'})`,
       createdAt: e.created_at || new Date().toISOString(),
       timeAgo: formatTimeAgo(e.created_at),
     });

@@ -202,7 +202,7 @@ export default function NewProjectPage() {
           </div>
 
           <div className={styles.fg}>
-            <label className={styles.fl}>Total Budget (OMR )</label>
+            <label className={styles.fl}>Total Budget (INR ₹)</label>
             <input
               type="number"
               min="0"

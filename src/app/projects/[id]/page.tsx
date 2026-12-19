@@ -161,7 +161,7 @@ export default function ProjectDetailsPage() {
           ) : (
             <div className={styles.sumCard}><span className={styles.sumLabel}>Completion</span><span className={styles.sumVal}>{project.completion_pct || 0}%</span></div>
           )}
-          <div className={styles.sumCard}><span className={styles.sumLabel}>Budget</span><span className={styles.sumVal}>${(project.budget || 0).toLocaleString()}</span></div>
+          <div className={styles.sumCard}><span className={styles.sumLabel}>Budget</span><span className={styles.sumVal}>₹{(project.budget || 0).toLocaleString('en-IN')}</span></div>
           <div className={styles.sumCard}><span className={styles.sumLabel}>Location</span><span className={styles.sumVal} style={{ fontSize: '1rem', marginTop: 'auto' }}>{project.location || 'N/A'}</span></div>
         </div>
       )}

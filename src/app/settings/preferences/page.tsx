@@ -17,7 +17,7 @@ export default function Preferences() {
           </div>
           <div>
             <label style={{ display: 'block', color: 'var(--text-secondary)', marginBottom: '8px' }}>Currency</label>
-            <select className={styles.selectInput}><option>USD ($)</option><option>EUR (€)</option></select>
+            <select className={styles.selectInput}><option>INR (₹)</option><option>USD ($)</option><option>EUR (€)</option></select>
           </div>
         </div>
       </Card>

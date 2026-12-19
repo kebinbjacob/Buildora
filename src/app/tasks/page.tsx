@@ -124,7 +124,7 @@ export default function TasksPage() {
     {
       header: "Due Date",
       accessor: "due_date",
-      render: (value: string) => value ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
+      render: (value: string) => value ? new Date(value).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
     },
     {
       header: "Actions",
