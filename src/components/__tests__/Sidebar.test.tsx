@@ -32,6 +32,8 @@ describe('Sidebar Component', () => {
   it('renders groups', () => {
     render(<Sidebar />);
     expect(screen.getByText('Core HR')).toBeInTheDocument();
-    expect(screen.getByText('Operations')).toBeInTheDocument();
+    expect(screen.getByText('Cost & Commercial')).toBeInTheDocument();
+    expect(screen.getByText('Site & Execution')).toBeInTheDocument();
+    expect(screen.getByText('Supply Chain')).toBeInTheDocument();
   });
 });

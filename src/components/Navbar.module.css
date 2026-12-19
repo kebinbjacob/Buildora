@@ -1,66 +1,69 @@
 .navbar {
-  height: 72px;
+  height: var(--navbar-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
+  padding: 0 var(--space-8);
   border-bottom: 1px solid var(--border-light);
   position: sticky;
   top: 0;
-  z-index: 90;
+  z-index: 80;
   background: var(--bg-tertiary);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .searchContainer {
   display: flex;
   align-items: center;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--bg-primary);
   border: 1px solid var(--border-light);
-  border-radius: var(--border-radius-md);
-  padding: 8px 16px;
-  width: 400px;
+  border-radius: var(--border-radius-sm);
+  padding: 7px 12px;
+  width: 340px;
   transition: all var(--transition-fast);
 }
 
 .searchContainer:focus-within {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }
 
 .searchIcon {
-  color: var(--text-secondary);
-  font-size: 1.1rem;
-  margin-right: 12px;
+  color: var(--text-muted);
+  display: inline-flex;
+  margin-right: 10px;
 }
 
 .searchInput {
   background: transparent;
   border: none;
   color: var(--text-primary);
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   width: 100%;
   outline: none;
-  font-family: inherit;
 }
 
 .searchInput::placeholder {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
 }
 
 .iconButton {
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-sm);
   color: var(--text-secondary);
-  font-size: 1.4rem;
+  width: 36px;
+  height: 36px;
   cursor: pointer;
   position: relative;
-  transition: color var(--transition-fast);
+  transition: all var(--transition-fast);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,59 +71,65 @@
 
 .iconButton:hover {
   color: var(--text-primary);
+  background: var(--bg-hover);
+  border-color: var(--border-light);
 }
 
 .badge {
   position: absolute;
-  top: -4px;
-  right: -6px;
-  background: #ef4444;
-  color: white;
-  font-size: 0.7rem;
+  top: 2px;
+  right: 2px;
+  background: var(--status-danger);
+  color: #fff;
+  font-size: 0.62rem;
   font-weight: 700;
-  width: 18px;
-  height: 18px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  border: 2px solid var(--bg-primary);
+  border-radius: var(--border-radius-full);
+  border: 2px solid var(--bg-secondary);
 }
 
 .profile {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-left: 24px;
+  gap: 10px;
+  padding-left: 16px;
   border-left: 1px solid var(--border-light);
   cursor: pointer;
 }
 
 .avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--border-radius-full);
   background: var(--accent-gradient);
+  color: var(--accent-ink);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
-  font-size: 0.9rem;
+  font-weight: 700;
+  font-size: 0.8rem;
 }
 
 .userInfo {
   display: flex;
   flex-direction: column;
+  line-height: 1.2;
 }
 
 .userName {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--text-primary);
 }
 
 .userRole {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 
 .hamburgerBtn {
@@ -128,14 +137,13 @@
   background: none;
   border: none;
   color: var(--text-primary);
-  font-size: 1.5rem;
   cursor: pointer;
   margin-right: 12px;
 }
 
 @media (max-width: 768px) {
   .hamburgerBtn {
-    display: block;
+    display: inline-flex;
   }
   .searchContainer {
     display: none;
@@ -147,10 +155,9 @@
     display: none;
   }
   .actions {
-    gap: 12px;
+    gap: 8px;
   }
   .profile {
-    padding-left: 12px;
+    padding-left: 10px;
   }
 }
-
