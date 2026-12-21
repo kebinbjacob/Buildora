@@ -34,6 +34,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { getRolePermissions, RolePermission } from '@/lib/services/hierarchyService';
+import { BuildoraLogo } from './ui/BuildoraLogo';
 import styles from './Sidebar.module.css';
 
 interface SidebarProps {
@@ -227,10 +228,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       {isOpen && <div className={styles.mobileOverlay} onClick={onClose} />}
       <aside className={`${styles.sidebar} ${isOpen ? styles.open : ''}`}>
         <div className={styles.logo}>
-          <div className={styles.logoIcon}>B</div>
+          <BuildoraLogo size={36} variant="dark" />
           <div className={styles.logoText}>
             <h2>Buildora ERP</h2>
-            <span className={styles.logoSub}>Construction Suite</span>
+            <span className={styles.logoSub}>by AppMatix Solutions</span>
           </div>
         </div>
 

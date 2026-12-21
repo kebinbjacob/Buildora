@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { Google_Sans } from 'next/font/google';
 import { UserRound, LockKeyhole, Eye, EyeOff, ArrowRight, LoaderCircle } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
+import { BuildoraLogo } from '@/components/ui/BuildoraLogo';
 import styles from './login.module.css';
 import type { BuildingSceneHandle } from './BuildingScene';
 
@@ -112,6 +113,17 @@ export default function LoginPage() {
       </section>
 
       <section className={styles.card}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+          <BuildoraLogo size={36} variant="dark" />
+          <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+            <span style={{ fontSize: '0.95rem', fontWeight: 700, letterSpacing: '0.06em', color: '#f1f5f9' }}>
+              BUILDORA
+            </span>
+            <span style={{ fontSize: '0.68rem', fontWeight: 600, letterSpacing: '0.04em', color: '#f59e0b' }}>
+              by AppMatix Solutions
+            </span>
+          </div>
+        </div>
         <h1 className={styles.title}>
           Welcome <span className={styles.titleAccent}>Back</span>
         </h1>

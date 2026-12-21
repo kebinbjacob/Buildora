@@ -30,12 +30,22 @@ export default function ProjectsPage() {
   const load = async () => {
     setLoading(true);
     try {
-      const [p, e, c] = await Promise.all([getProjects(), getEmployees(), getClients()]);
-      setProjects(p);
-      setEmployees(e);
-      setClients(c);
-    } catch(e) { console.error(e); }
-    finally { setLoading(false); }
+      const [pRes, eRes, cRes] = await Promise.allSettled([
+        getProjects(),
+        getEmployees(),
+        getClients(),
+      ]);
+      if (pRes.status === 'fulfilled') setProjects(pRes.value);
+      else console.warn('Warning loading projects:', pRes.reason?.message || pRes.reason);
+
+      if (eRes.status === 'fulfilled') setEmployees(eRes.value);
+      else console.warn('Warning loading employees:', eRes.reason?.message || eRes.reason);
+
+      if (cRes.status === 'fulfilled') setClients(cRes.value);
+      else console.warn('Warning loading clients:', cRes.reason?.message || cRes.reason);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, []);

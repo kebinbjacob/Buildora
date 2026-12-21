@@ -51,8 +51,8 @@ export async function getEmployees(): Promise<Employee[]> {
     }
     const apiEmps = await fetchFromApi();
     if (apiEmps) return apiEmps;
-    console.error('Error fetching employees from Supabase:', error);
-    throw error;
+    console.warn('Warning fetching employees from Supabase:', error?.message || 'Access denied or empty session');
+    return [];
   }
 
   if ((!data || data.length === 0) && process.env.NODE_ENV !== 'test') {

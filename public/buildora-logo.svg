@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 128" fill="none">
+  <!-- Buildora Construction ERP — Tower Monogram "B" SVG -->
+  <defs>
+    <linearGradient id="bldAmber" x1="58" y1="10" x2="96" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="bldAmberDark" x1="68" y1="22" x2="104" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Left lower navy shoulder -->
+  <path d="M16 116V84L30 74V116H16Z" fill="#0b1b2d"/>
+
+  <!-- Left amber ribbed tower -->
+  <path d="M30 46L50 36V116H44V52L39 54.5V116H35V56.5L30 59V46Z" fill="#f59e0b"/>
+  <rect x="33" y="60" width="3.5" height="56" fill="#f59e0b"/>
+  <rect x="39" y="57" width="3.5" height="59" fill="#d97706"/>
+  <rect x="45" y="53" width="3.5" height="63" fill="#f59e0b"/>
+
+  <!-- Tall center-left navy spire -->
+  <path d="M40 28L60 12V72L52 78V116H48V34L40 40V28Z" fill="#0b1b2d"/>
+  <rect x="48" y="34" width="12" height="82" fill="#0b1b2d"/>
+
+  <!-- Tall center-right amber tower -->
+  <path d="M64 12L80 23V64L64 74V12Z" fill="url(#bldAmber)"/>
+  <path d="M64 81L80 71V102H64V81Z" fill="url(#bldAmber)"/>
+
+  <!-- Upper-right angled amber wing (top bowl of B) -->
+  <path d="M84 32L104 45V66L84 55V32Z" fill="url(#bldAmberDark)"/>
+  <path d="M84 32L90 36V58L84 55V32Z" fill="#f59e0b"/>
+
+  <!-- Bold lower navy geometric B loop -->
+  <path d="M56 76L84 56L104 68V101L82 116H56V76ZM68 85V104H79L92 95V75L84 70L68 85Z" fill="#0b1b2d"/>
+</svg>
