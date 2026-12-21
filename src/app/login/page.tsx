@@ -114,12 +114,12 @@ export default function LoginPage() {
 
       <section className={styles.card}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-          <BuildoraLogo size={36} variant="dark" />
+          <BuildoraLogo size={36} variant="light" />
           <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
-            <span style={{ fontSize: '0.95rem', fontWeight: 700, letterSpacing: '0.06em', color: '#f1f5f9' }}>
+            <span style={{ fontSize: '0.95rem', fontWeight: 700, letterSpacing: '0.06em', color: '#0f172a' }}>
               BUILDORA
             </span>
-            <span style={{ fontSize: '0.68rem', fontWeight: 600, letterSpacing: '0.04em', color: '#f59e0b' }}>
+            <span style={{ fontSize: '0.68rem', fontWeight: 600, letterSpacing: '0.04em', color: '#d97706' }}>
               by AppMatix Solutions
             </span>
           </div>
