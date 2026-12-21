@@ -9,9 +9,14 @@ import { supabase } from '@/lib/supabase/client';
 interface AuthContextType {
   user: AppUser | null;
   loading: boolean;
-  login: (email: string, password?: string) => Promise<void>;
+  login: (email: string, password?: string, options?: LoginOptions) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
+}
+
+export interface LoginOptions {
+  /** Runs after credentials are verified and before redirecting (e.g. a short exit animation). */
+  beforeRedirect?: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -88,8 +93,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, loading, pathname, router]);
 
-  const login = async (email: string, password?: string) => {
+  const login = async (email: string, password?: string, options?: LoginOptions) => {
     const appUser = await loginWithEmail(email, password);
+    if (options?.beforeRedirect) {
+      try {
+        await options.beforeRedirect();
+      } catch {
+        // An animation failing must never block sign-in.
+      }
+    }
     setUser(appUser);
     localStorage.setItem('sandune_auth_user', JSON.stringify(appUser));
     router.push('/');

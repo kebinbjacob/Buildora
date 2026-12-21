@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Poly Haven source assets for scripts/blender (large; re-download with scripts/blender/fetch_assets.mjs)
+/scripts/blender/assets/
