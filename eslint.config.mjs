@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     ".agents/**",
     "scripts/**",
     "jest.config.js",
+    // Vendored, minified three.js Draco decoder for the login scene.
+    "public/draco/**",
   ]),
   {
     rules: {
