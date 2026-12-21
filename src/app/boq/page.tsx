@@ -77,26 +77,28 @@ export default function BoqPage() {
     });
   }, []);
 
-  const loadVersionsAndItems = useCallback(async (projectId: string) => {
+  const loadVersionsAndItems = useCallback(async (projectId: string, preferredVersionId?: string) => {
     if (!projectId) return;
-    const { data: vData } = await supabase
+    const { data: vData, error: vErr } = await supabase
       .from('boq_versions')
       .select('id, version_no, title, status')
       .eq('project_id', projectId)
       .order('version_no', { ascending: false });
+    if (vErr) {
+      setStatusMsg(`Error loading BOQ versions: ${vErr.message}`);
+      setVersions([]);
+      setSelectedVersionId('');
+      setItems([]);
+      return;
+    }
     const vList = (vData || []) as BoqVersion[];
     setVersions(vList);
-    const activeVer = vList[0]?.id || '';
+    const activeVer =
+      (preferredVersionId && vList.some((v) => v.id === preferredVersionId)
+        ? preferredVersionId
+        : vList[0]?.id) || '';
     setSelectedVersionId(activeVer);
-
-    if (activeVer) {
-      const { data: iData } = await supabase
-        .from('boq_items')
-        .select('id, item_code, description, unit, quantity, unit_rate, gst_rate, total_amount')
-        .eq('project_id', projectId)
-        .eq('boq_version_id', activeVer);
-      setItems((iData || []) as BoqItemRow[]);
-    } else {
+    if (!activeVer) {
       setItems([]);
     }
   }, []);
@@ -105,23 +107,42 @@ export default function BoqPage() {
     if (selectedProjectId) loadVersionsAndItems(selectedProjectId);
   }, [selectedProjectId, loadVersionsAndItems]);
 
+  useEffect(() => {
+    if (!selectedProjectId || !selectedVersionId) return;
+    supabase
+      .from('boq_items')
+      .select('id, item_code, description, unit, quantity, unit_rate, gst_rate, total_amount')
+      .eq('project_id', selectedProjectId)
+      .eq('boq_version_id', selectedVersionId)
+      .then(({ data, error }) => {
+        if (error) setStatusMsg(`Error loading BOQ items: ${error.message}`);
+        setItems((data || []) as BoqItemRow[]);
+      });
+  }, [selectedProjectId, selectedVersionId]);
+
   const handleCreateVersion = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedProjectId || !newVersionTitle.trim()) return;
+    const { data: authData } = await supabase.auth.getUser();
     const nextNo = versions.length > 0 ? Math.max(...versions.map((v) => v.version_no)) + 1 : 1;
-    const { error } = await supabase.from('boq_versions').insert({
-      project_id: selectedProjectId,
-      version_no: nextNo,
-      title: newVersionTitle.trim(),
-      status: 'draft',
-    });
+    const { data: created, error } = await supabase
+      .from('boq_versions')
+      .insert({
+        project_id: selectedProjectId,
+        version_no: nextNo,
+        title: newVersionTitle.trim(),
+        status: 'draft',
+        created_by: authData.user?.id || null,
+      })
+      .select('id')
+      .single();
     if (error) {
       setStatusMsg(`Error creating BOQ version: ${error.message}`);
       return;
     }
     setNewVersionTitle('');
     setStatusMsg(`Created BOQ v${nextNo}.`);
-    await loadVersionsAndItems(selectedProjectId);
+    await loadVersionsAndItems(selectedProjectId, created?.id);
   };
 
   const handleAddItem = async (e: React.FormEvent) => {

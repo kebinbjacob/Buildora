@@ -1,13 +1,15 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { ReceiptIndianRupee, Wallet, Clock, TrendingUp, Plus, Printer, CheckCircle2 } from 'lucide-react';
+import { ReceiptIndianRupee, Wallet, Clock, TrendingUp, Plus, Printer, CheckCircle2, Download } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { supabase } from '@/lib/supabase/client';
 import { computeClientInvoice, computeProjectMargin } from '@/lib/services/phase3Service';
+import { computeIndianTax } from '@/lib/services/taxAndApprovalService';
+import { buildTallyVoucherXml, buildGstSummaryCsv } from '@/lib/utils/tallyExport';
 import { formatINR } from '@/lib/utils/currency';
 import styles from './page.module.css';
 
@@ -71,6 +73,7 @@ export default function BillingPage() {
     gross_amount: '',
     retention_pct: '5',
     gst_rate: '18',
+    is_interstate: false,
     due_date: defaultDueDate(),
   });
 
@@ -139,6 +142,65 @@ export default function BillingPage() {
     Number(invForm.retention_pct || 0),
     Number(invForm.gst_rate || 0)
   );
+  const taxPreview = computeIndianTax({
+    taxableAmount: Math.max(0, Number(invForm.gross_amount || 0) - preview.retentionAmount),
+    gstRate: Number(invForm.gst_rate || 0),
+    isInterstate: invForm.is_interstate,
+  });
+
+  const downloadTextFile = (filename: string, content: string, mime: string) => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportTallyXml = () => {
+    const projectName = projects.find((p) => p.id === projectId)?.name || 'Project';
+    const vouchers = invoices.map((inv) => {
+      const clientName = clients.find((c) => c.id === inv.client_id)?.name || 'Client';
+      const taxable = Number(inv.gross_amount) - Number(inv.retention_amount);
+      const split = computeIndianTax({ taxableAmount: taxable, gstRate: Number(inv.gst_rate), isInterstate: false });
+      return {
+        voucherType: 'Sales' as const,
+        voucherNumber: inv.invoice_number,
+        date: inv.created_at.slice(0, 10),
+        partyLedger: clientName,
+        expenseOrIncomeLedger: `Contract Revenue - ${projectName}`,
+        taxableAmount: taxable,
+        cgstAmount: split.cgstAmount,
+        sgstAmount: split.sgstAmount,
+        igstAmount: split.igstAmount,
+        narration: `${projectName} (${inv.billing_type})`,
+      };
+    });
+    downloadTextFile(`buildora_tally_${projectName.replace(/\s+/g, '_')}.xml`, buildTallyVoucherXml(vouchers), 'application/xml');
+  };
+
+  const handleExportGstCsv = () => {
+    const projectName = projects.find((p) => p.id === projectId)?.name || 'Project';
+    const rows = invoices.map((inv) => {
+      const clientName = clients.find((c) => c.id === inv.client_id)?.name || 'Client';
+      const taxable = Number(inv.gross_amount) - Number(inv.retention_amount);
+      const split = computeIndianTax({ taxableAmount: taxable, gstRate: Number(inv.gst_rate), isInterstate: false });
+      return {
+        docType: 'Client Invoice',
+        docNumber: inv.invoice_number,
+        date: inv.created_at.slice(0, 10),
+        party: clientName,
+        taxableAmount: taxable,
+        cgstAmount: split.cgstAmount,
+        sgstAmount: split.sgstAmount,
+        igstAmount: split.igstAmount,
+        tdsAmount: 0,
+        netAmount: Number(inv.net_receivable),
+      };
+    });
+    downloadTextFile(`buildora_gst_${projectName.replace(/\s+/g, '_')}.csv`, buildGstSummaryCsv(rows), 'text/csv');
+  };
 
   const handleGenerateInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -165,8 +227,15 @@ export default function BillingPage() {
       retention_pct: Number(invForm.retention_pct || 0),
       retention_amount: preview.retentionAmount,
       gst_rate: Number(invForm.gst_rate || 0),
-      gst_amount: preview.gstAmount,
-      net_receivable: preview.netReceivable,
+      gst_amount: taxPreview.totalGst,
+      is_interstate: invForm.is_interstate,
+      cgst_rate: taxPreview.cgstRate,
+      cgst_amount: taxPreview.cgstAmount,
+      sgst_rate: taxPreview.sgstRate,
+      sgst_amount: taxPreview.sgstAmount,
+      igst_rate: taxPreview.igstRate,
+      igst_amount: taxPreview.igstAmount,
+      net_receivable: taxPreview.netPayable,
       due_date: invForm.due_date,
       currency: 'INR',
       status: 'draft',
@@ -322,12 +391,20 @@ export default function BillingPage() {
         title="Client Billing & Invoices"
         subtitle="Generate GST RA bills & milestone invoices, record receipts, and track receivables aging in INR."
         actions={
-          <select className={styles.select} value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-            {projects.length === 0 && <option value="">No projects</option>}
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </select>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <select className={styles.select} value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+              {projects.length === 0 && <option value="">No projects</option>}
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+            <button type="button" className={styles.secondaryBtn} onClick={handleExportTallyXml} disabled={invoices.length === 0}>
+              <Download size={13} /> Tally XML
+            </button>
+            <button type="button" className={styles.secondaryBtn} onClick={handleExportGstCsv} disabled={invoices.length === 0}>
+              <Download size={13} /> GST CSV
+            </button>
+          </div>
         }
       />
 
@@ -453,6 +530,17 @@ export default function BillingPage() {
                   onChange={(e) => setInvForm({ ...invForm, gst_rate: e.target.value })}
                   required
                 />
+              </div>
+              <div className={styles.field}>
+                <label className={styles.label}>Supply Type (GST)</label>
+                <select
+                  className={styles.select}
+                  value={invForm.is_interstate ? 'igst' : 'cgst_sgst'}
+                  onChange={(e) => setInvForm({ ...invForm, is_interstate: e.target.value === 'igst' })}
+                >
+                  <option value="cgst_sgst">Intra-state (CGST + SGST)</option>
+                  <option value="igst">Inter-state (IGST)</option>
+                </select>
               </div>
               <div className={styles.field}>
                 <label className={styles.label}>Due Date</label>

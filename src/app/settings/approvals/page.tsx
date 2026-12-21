@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { getApprovalWorkflows, saveApprovalWorkflows, ApprovalModule, ApprovalWorkflowStep, ApproverType } from '@/lib/services/approvalService';
 import { getJobRoles, JobRole } from '@/lib/services/hierarchyService';
 import { getEmployees, Employee } from '@/lib/services/employeeService';
+import { ApprovalRulesPanel } from '@/components/settings/ApprovalRulesPanel';
 import styles from '../hierarchy/hierarchy.module.css';
 
 export default function ApprovalsConfigPage() {
@@ -23,20 +24,22 @@ export default function ApprovalsConfigPage() {
   async function loadData() {
     setLoading(true);
     try {
-      const [fetchedSteps, fetchedRoles, fetchedEmployees] = await Promise.all([
+      const [stepsRes, rolesRes, empRes] = await Promise.allSettled([
         getApprovalWorkflows(activeModule),
         getJobRoles(),
-        getEmployees() // Assuming getEmployees returns all active staff
+        getEmployees(),
       ]);
-      setSteps(fetchedSteps);
-      setRoles(fetchedRoles);
-      // Wait, getEmployees in employeeService.ts returns all employees or is paginated?
-      // Assuming it returns an array.
-      if (Array.isArray(fetchedEmployees)) {
-        setEmployees(fetchedEmployees);
+      if (stepsRes.status === 'fulfilled') setSteps(stepsRes.value);
+      else console.warn('Approval workflows load warning:', stepsRes.reason);
+
+      if (rolesRes.status === 'fulfilled') setRoles(rolesRes.value);
+      else console.warn('Job roles load warning:', rolesRes.reason);
+
+      if (empRes.status === 'fulfilled' && Array.isArray(empRes.value)) {
+        setEmployees(empRes.value);
+      } else if (empRes.status === 'rejected') {
+        console.warn('Employees load warning:', empRes.reason);
       }
-    } catch (err) {
-      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -215,6 +218,7 @@ export default function ApprovalsConfigPage() {
         )}
       </div>
 
+      <ApprovalRulesPanel />
     </div>
   );
 }

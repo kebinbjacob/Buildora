@@ -80,14 +80,26 @@ export async function deleteJobRole(id: string) {
   return true;
 }
 
-// -- Permissions --
+// -- Permissions (cached in-memory for 60s to avoid redundant Sidebar queries) --
+let rolePermCache: { data: RolePermission[]; ts: number } | null = null;
+const ROLE_PERM_TTL_MS = 60_000;
+
+export function invalidateRolePermissionsCache() {
+  rolePermCache = null;
+}
+
 export async function getRolePermissions(): Promise<RolePermission[]> {
+  if (rolePermCache && Date.now() - rolePermCache.ts < ROLE_PERM_TTL_MS) {
+    return rolePermCache.data;
+  }
   const { data, error } = await supabase.from('role_permissions').select('*');
   if (error) {
-    console.error('Error fetching permissions:', error.message);
+    console.warn('Warning fetching permissions:', error.message);
     return [];
   }
-  return data || [];
+  const rows = (data || []) as RolePermission[];
+  rolePermCache = { data: rows, ts: Date.now() };
+  return rows;
 }
 
 export async function updateRolePermission(
