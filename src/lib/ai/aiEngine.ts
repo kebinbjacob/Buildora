@@ -36,6 +36,7 @@ export interface ProcessQueryContext {
   userName?: string;
   userEmail?: string;
   useGemini?: boolean;
+  authHeader?: string;
 }
 
 /**
@@ -59,7 +60,7 @@ export async function processAIQuery(ctx: ProcessQueryContext): Promise<ChatMess
     query.includes('leave request') ||
     query.includes('review leaves')
   ) {
-    const approvals = await getPendingApprovals();
+    const approvals = await getPendingApprovals(ctx.authHeader);
     const count = approvals.totalCount;
 
     if (count === 0) {
@@ -102,7 +103,7 @@ export async function processAIQuery(ctx: ProcessQueryContext): Promise<ChatMess
     query.includes('assigned to me')
   ) {
     const isUrgent = query.includes('urgent') || query.includes('high');
-    const tasks = await getTasksSummary({ priority: isUrgent ? 'High' : undefined });
+    const tasks = await getTasksSummary({ priority: isUrgent ? 'High' : undefined }, ctx.authHeader);
 
     return {
       id: generateId(),
@@ -163,7 +164,7 @@ export async function processAIQuery(ctx: ProcessQueryContext): Promise<ChatMess
       .trim();
 
     if (target.length > 1) {
-      const summary = await summarizeParticularEntity(target);
+      const summary = await summarizeParticularEntity(target, ctx.authHeader);
       if (summary) {
         return {
           id: generateId(),

@@ -30,6 +30,18 @@ export function evaluateThreeWayMatch(
   };
 }
 
+const RATE_RESTRICTED_ROLES = new Set([
+  'Site Engineer',
+  'Storekeeper',
+  'Viewer',
+  'Field Staff',
+]);
+
+export function canViewRatesForRole(role?: string | null): boolean {
+  if (!role) return false;
+  return !RATE_RESTRICTED_ROLES.has(role);
+}
+
 export function maskRatesIfUnauthorized<T extends Record<string, unknown>>(
   row: T,
   canViewRates: boolean

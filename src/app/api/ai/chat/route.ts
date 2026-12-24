@@ -19,6 +19,7 @@ export async function POST(req: Request) {
       userName,
       userEmail,
       useGemini,
+      authHeader,
     });
 
     return NextResponse.json({ success: true, message: response });

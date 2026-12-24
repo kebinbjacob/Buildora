@@ -5,7 +5,7 @@ import { Card } from '@/components/Card';
 import { Table } from '@/components/Table';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
-import { getCostVsBudgetReport } from '@/lib/services/costControlService';
+import { getCostVsBudgetReport, canViewRatesForRole } from '@/lib/services/costControlService';
 import { formatINR } from '@/lib/utils/currency';
 import styles from '../employees/page.module.css';
 
@@ -16,7 +16,7 @@ interface ProjectOption {
 
 export default function CostControlPage() {
   const { user } = useAuth();
-  const canViewRates = user?.role !== 'Site Engineer';
+  const canViewRates = canViewRatesForRole(user?.role);
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState('');
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);

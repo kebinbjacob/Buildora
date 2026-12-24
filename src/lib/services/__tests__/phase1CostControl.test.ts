@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { validateBoqImportRows, computeLineAmounts } from '../boqService';
-import { evaluateThreeWayMatch, maskRatesIfUnauthorized } from '../costControlService';
+import { evaluateThreeWayMatch, maskRatesIfUnauthorized, canViewRatesForRole } from '../costControlService';
 
 describe('Phase 1 Cost-Control Core', () => {
   it('validates BOQ CSV import rows and reports errors', () => {
@@ -51,5 +51,13 @@ describe('Phase 1 Cost-Control Core', () => {
     expect(masked.quantity).toBe(100);
     expect(masked.unit_rate).toBeNull();
     expect(masked.total_amount).toBeNull();
+  });
+
+  it('enforces role-based rate visibility helper', () => {
+    expect(canViewRatesForRole('SUPER_ADMIN')).toBe(true);
+    expect(canViewRatesForRole('Project Manager')).toBe(true);
+    expect(canViewRatesForRole('Site Engineer')).toBe(false);
+    expect(canViewRatesForRole('Storekeeper')).toBe(false);
+    expect(canViewRatesForRole(null)).toBe(false);
   });
 });

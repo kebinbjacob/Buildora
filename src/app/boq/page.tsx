@@ -6,6 +6,7 @@ import { Table } from '@/components/Table';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { validateBoqImportRows, computeLineAmounts, deriveBudgetFromBoq, BoqImportError } from '@/lib/services/boqService';
+import { canViewRatesForRole } from '@/lib/services/costControlService';
 import { formatINR } from '@/lib/utils/currency';
 import styles from '../employees/page.module.css';
 
@@ -40,7 +41,7 @@ interface BoqItemRow {
 
 export default function BoqPage() {
   const { user } = useAuth();
-  const canViewRates = user?.role !== 'Site Engineer';
+  const canViewRates = canViewRatesForRole(user?.role);
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState('');
   const [versions, setVersions] = useState<BoqVersion[]>([]);

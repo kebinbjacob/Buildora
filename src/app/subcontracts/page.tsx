@@ -3,12 +3,16 @@
 import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/Card';
 import { Table } from '@/components/Table';
+import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { computePaymentCertificate } from '@/lib/services/phase2Service';
+import { canViewRatesForRole } from '@/lib/services/costControlService';
 import { formatINR } from '@/lib/utils/currency';
 import styles from '../employees/page.module.css';
 
 export default function SubcontractsPage() {
+  const { user } = useAuth();
+  const canViewRates = canViewRatesForRole(user?.role);
   const [projects, setProjects] = useState<Array<{ id: string; name: string }>>([]);
   const [projectId, setProjectId] = useState('');
   const [subcontracts, setSubcontracts] = useState<Array<Record<string, unknown>>>([]);
@@ -47,7 +51,7 @@ export default function SubcontractsPage() {
 
   const rows = subcontracts.map((s) => ({
     ...s,
-    contract_value: formatINR(Number(s.contract_value || 0)),
+    contract_value: canViewRates ? formatINR(Number(s.contract_value || 0)) : '—',
   }));
 
   return (

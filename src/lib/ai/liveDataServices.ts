@@ -1,4 +1,21 @@
+import { createClient } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase/client';
+
+/**
+ * Returns a per-request Supabase client carrying the caller's JWT so RLS applies.
+ * Never uses SUPABASE_SERVICE_ROLE_KEY.
+ */
+function getScopedClient(authHeader?: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (authHeader && url && anonKey) {
+    return createClient(url, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  }
+  return supabase;
+}
 
 export interface PendingApprovalsSummary {
   leaveRequests: Array<{
@@ -44,7 +61,8 @@ export interface EntitySummary {
 /**
  * Fetch all pending approvals across Leave Requests and Expenses
  */
-export async function getPendingApprovals(): Promise<PendingApprovalsSummary> {
+export async function getPendingApprovals(authHeader?: string): Promise<PendingApprovalsSummary> {
+  const db = getScopedClient(authHeader);
   const result: PendingApprovalsSummary = {
     leaveRequests: [],
     expenses: [],
@@ -53,7 +71,7 @@ export async function getPendingApprovals(): Promise<PendingApprovalsSummary> {
 
   try {
     // 1. Pending Leave Requests
-    const { data: leaves } = await supabase
+    const { data: leaves } = await db
       .from('leave_requests')
       .select('*, employees(name)')
       .eq('status', 'Pending')
@@ -107,13 +125,17 @@ export async function getPendingApprovals(): Promise<PendingApprovalsSummary> {
 /**
  * Fetch tasks with optional filtering (status, priority, query)
  */
-export async function getTasksSummary(options?: {
-  priority?: string;
-  status?: string;
-  query?: string;
-}): Promise<TaskSummaryItem[]> {
+export async function getTasksSummary(
+  options?: {
+    priority?: string;
+    status?: string;
+    query?: string;
+  },
+  authHeader?: string
+): Promise<TaskSummaryItem[]> {
   try {
-    let q = supabase.from('tasks').select('*, projects(title), employees(name)');
+    const db = getScopedClient(authHeader);
+    let q = db.from('tasks').select('*, projects(title), employees(name)');
 
     if (options?.priority) {
       q = q.ilike('priority', `%${options.priority}%`);
@@ -160,13 +182,15 @@ export async function getTasksSummary(options?: {
  * Deep summarization of a particular entity (project, employee, client, vendor)
  */
 export async function summarizeParticularEntity(
-  query: string
+  query: string,
+  authHeader?: string
 ): Promise<EntitySummary | null> {
+  const db = getScopedClient(authHeader);
   const clean = query.trim();
 
   // Try matching Project
   try {
-    const { data: projects } = await supabase
+    const { data: projects } = await db
       .from('projects')
       .select('*, clients(name)')
       .or(`title.ilike.%${clean}%,code.ilike.%${clean}%`)

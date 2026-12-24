@@ -1,0 +1,131 @@
+================================================================================
+BUILDORA CONSTRUCTION ERP — INSTAGRAM PAGE LAUNCH KIT
+by AppMatix Solutions
+================================================================================
+
+1. PROFILE SETUP
+--------------------------------------------------------------------------------
+Display Name:
+Buildora | Construction ERP
+
+Username / Handle Ideas:
+- @buildora.erp
+- @buildoraerp
+- @buildora.appmatix
+- @usebuildora
+
+Category:
+Software Company / SaaS / Business Service
+
+Bio (under 150 chars):
+Construction ERP built for Indian builders.
+BOQ • Cost Control • Billing • Subcontracts • GST/Tally
+by AppMatix Solutions
+Book a demo below 👇
+
+Action Buttons:
+- Email / WhatsApp Business / Website (Demo Booking Link)
+
+--------------------------------------------------------------------------------
+2. BRAND VISUAL IDENTITY
+--------------------------------------------------------------------------------
+Logo:
+- public/buildora-logo.svg (Tower-"B" geometric mark)
+- Profile Picture: Tower-"B" mark centered on Obsidian Navy (#0b1120) or White
+
+Brand Colors:
+- Obsidian Navy:       #0b1120 (Backgrounds, headers)
+- Slate Surface:       #111827 (Cards, UI mockups)
+- Construction Amber:  #f59e0b (Highlights, CTAs, accents)
+- Burnt Orange:        #ea580c (Gradients, emphasis)
+- Crisp White:         #f1f5f9 (Text on dark)
+
+Typography Style:
+- Clean geometric sans-serif (Inter / Google Sans / Montserrat)
+- Bold uppercase headlines + crisp tabular numbers for ₹ INR figures
+
+--------------------------------------------------------------------------------
+3. STORY HIGHLIGHTS
+--------------------------------------------------------------------------------
+1. Features    — BOQ, Cost vs Budget, Billing, Subcontracts
+2. Live Demo   — Quick 30-sec screen recordings of Buildora
+3. GST & Tally — CGST/SGST/IGST, TDS & Tally Prime XML export
+4. Modules     — Projects, Procurement, Payroll, Safety, NCR
+5. Contact     — Demo booking, email, WhatsApp support
+
+--------------------------------------------------------------------------------
+4. FIRST 9 LAUNCH POSTS & CAPTIONS
+--------------------------------------------------------------------------------
+POST 1 (Launch Announcement — Dark Graphic + Tower-"B" Logo)
+Caption:
+Meet Buildora — the Construction ERP built for real sites, not spreadsheets.
+From BOQ preparation to Cost vs Budget, Subcontract IPCs, GST Billing, and Tally export — all in one command center.
+Built by AppMatix Solutions.
+DM "DEMO" to see Buildora live on your project.
+
+POST 2 (Carousel — Why Excel Breaks on Construction Sites)
+Slides:
+1. Still tracking ₹10Cr projects on Excel?
+2. Outdated BOQ versions = costly mistakes
+3. Unapproved POs = silent budget overruns
+4. Missing GRNs = billing disputes
+5. Fix all 4 with Buildora ERP.
+
+POST 3 (Reel — 30-sec BOQ to Budget Demo)
+Hook: "Watch us turn a BOQ into a live INR budget in 30 seconds."
+Show: /boq -> Add items -> Derive Budget -> /cost-control.
+
+POST 4 (Feature Spotlight — Indian GST & Tally Export)
+Caption:
+Built for Indian construction accounting.
+• Automatic CGST + SGST vs IGST split
+• TDS calculation on vendor bills & subcontractor IPCs
+• One-click Tally Prime XML & GST CSV export
+Less manual reconciliation. Faster audits.
+
+POST 5 (Feature Spotlight — Approval Workflows)
+Caption:
+Stop budget leaks before a PO is issued.
+Buildora enforces multi-level INR approval thresholds for PRs, POs, Payments, and Variations — with automatic escalation on budget overruns and full audit trail.
+
+POST 6 (Feature Spotlight — Client Billing & RA Bills)
+Caption:
+Generate GST-ready RA bills and milestone invoices in seconds.
+Track retention, record NEFT/RTGS/UPI receipts, and monitor overdue receivables live.
+
+POST 7 (Feature Spotlight — Subcontracts & IPC)
+Caption:
+Measurement sheets -> IPC calculator -> retention & GST -> approval workflow.
+Keep every subcontractor account transparent and dispute-free.
+
+POST 8 (Feature Spotlight — Site Safety & Quality NCR)
+Caption:
+Quality and safety belong in the same system as cost.
+Track milestones, inspections, NCR reports, snag lists, toolbox talks, and work permits per project.
+
+POST 9 (Founder / Brand Story — AppMatix Solutions)
+Caption:
+We built Buildora because Indian civil contractors deserve modern, fast, project-scoped software — without bloated enterprise pricing.
+Ready to modernize your site operations?
+Link in bio or DM "BUILDORA" for a free walkthrough.
+
+--------------------------------------------------------------------------------
+5. HASHTAG SETS
+--------------------------------------------------------------------------------
+Core Set:
+#BuildoraERP #AppMatixSolutions #ConstructionERP #CivilEngineeringIndia #ConstructionManagement
+
+Industry & Audience Set:
+#IndianContractors #RealEstateIndia #InfrastructureIndia #SiteEngineer #QuantitySurveyor #BOQ #ProjectControls
+
+Tech & Accounting Set:
+#GSTBilling #TallyPrime #ConstructionTech #ConTech #PropTechIndia #SaaSIndia
+
+--------------------------------------------------------------------------------
+6. PINNED POSTS (AFTER LAUNCH)
+--------------------------------------------------------------------------------
+Pin 1: Post 1 (Meet Buildora — Launch Announcement)
+Pin 2: Post 3 (30-sec Live Demo Reel)
+Pin 3: Post 4 (GST + Tally Export + Approval Controls)
+
+================================================================================
