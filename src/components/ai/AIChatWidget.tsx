@@ -29,7 +29,7 @@ export function AIChatWidget() {
         className={styles.floatingTrigger}
         onClick={() => setIsOpen(true)}
         aria-label="Open AI Assistant"
-        title="SanDune Smart AI Assistant (Ctrl+K)"
+        title="Buildora Smart AI Assistant (Ctrl+K)"
       >
         <span className={styles.triggerIcon}>✨</span>
         <span>Ask AI Assistant</span>

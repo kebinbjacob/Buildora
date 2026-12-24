@@ -7,21 +7,21 @@
   align-items: center;
   gap: 10px;
   padding: 12px 20px;
-  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--accent-gradient);
+  color: var(--accent-ink);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 30px;
   cursor: pointer;
-  box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.5), 0 8px 10px -6px rgba(139, 92, 246, 0.4);
-  font-weight: 600;
+  box-shadow: var(--shadow-accent);
+  font-weight: 700;
   font-size: 14px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(10px);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .floatingTrigger:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 15px 30px -5px rgba(59, 130, 246, 0.7), 0 10px 15px -5px rgba(139, 92, 246, 0.5);
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 28px rgba(245, 158, 11, 0.35);
 }
 
 .floatingTrigger:active {
