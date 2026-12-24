@@ -236,9 +236,9 @@ describe('Empirical Adversarial Test Suite - Frontend & Services', () => {
       const globalsCssPath = path.join(process.cwd(), 'src/app/globals.css');
       const globalsCss = fs.readFileSync(globalsCssPath, 'utf8');
 
-      expect(globalsCss).toContain('--bg-primary: #0f172a');
-      expect(globalsCss).toContain('--bg-secondary: #1e293b');
-      expect(globalsCss).toContain('--bg-tertiary: rgba(30, 41, 59, 0.7)');
+      expect(globalsCss).toContain('--bg-primary: #0b1120');
+      expect(globalsCss).toContain('--bg-secondary: #111827');
+      expect(globalsCss).toContain('--accent-primary: #f59e0b');
       expect(globalsCss).toContain('--border-light: rgba(255, 255, 255, 0.1)');
       expect(globalsCss).toContain('.glass');
       expect(globalsCss).toContain('backdrop-filter: blur(12px)');
